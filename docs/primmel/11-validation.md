@@ -24,7 +24,8 @@ assuming the one below:
 In the running system, layers 1–2 are wired into `npm run validate`
 (`browser/scripts/validate.ts`, schema + semantic validation) and run
 on every build of the R 60 package. Layer 3 runs as `primmel check`
-over the `.prl` package (v2 plan W8, COMPLETE 2026-07-18); layers 3–5
+over the canonical LML package (`.lml`; legacy `.prl`, v2 plan W8,
+COMPLETE 2026-07-18); layers 3–5
 consolidate in v3: same findings, one command, one report.
 
 ## 11.2 Layer 1, JSON Schema per file kind (●)
@@ -200,8 +201,9 @@ none, is part of the same audit run.
 
 ## 11.6 Layer 5, the normative-text coverage metric (●)
 
-The top of the stack closes the loop with chapter 9. Given `.prd`
-fragments and provenance maps:
+The top of the stack closes the loop with chapter 9. Given fragment
+documents (`fragments/*.lml`; legacy `.prd` extracts) and provenance
+maps:
 
 > **every normative sentence of the source maps to at least one model
 > element (target 100 %), and no two elements are semantic duplicates
@@ -215,7 +217,7 @@ the model, or enter it twice?" Semantic duplication is the quiet killer
 here: two requirements interpreting the same sentence differently is
 worse than a gap, because both will compute verdicts.
 
-**Implemented (TODO.roadmap/26).** The `.prd` fragments decompose into
+**Implemented (TODO.roadmap/26).** The fragment documents decompose into
 addressed *sentences* (`<fragment>/s<N>`, the reserved finer address
 space of the fragment grammar, computed at package build, never stored
 in the extract); a documented modality classifier (shall/should/may/must + negatives;
@@ -277,35 +279,35 @@ source that disagree** (R 60-1 5.6.3.1 vs R 60-3 2.1.7 on the humidity
 criterion). Do not pick a side silently, record a `source_discrepancy`
 (chapter 9) and let the linker keep both citations live.
 
-## 11.8 Grammar sketch *(illustrative v3 syntax)*
+## 11.8 Canonical LML sketch
 
-```prl
-check oiml-r60 {
-  schema   per_file_kind                 # layer 1
-  link     rules all                     # layer 2, allowlist from linker-allowlist.yaml
-  invariants {
-    anchor_scopes                        # paths exist + scope discipline
-    reference_targets                    # closed under reference
-    dimension_enums                      # values ⊆ registry
-    req_test_form_refs                   # acceptance/binding coherence
-    store_uniqueness
-  }
-  coverage {
-    closure aspect -> requirement -> test -> form -> verdict
-    mapping_coverage per reference component
-  }
-  text_coverage {                        # layer 5, needs .prd
-    normative_sentences target 1.0
-    semantic_duplicates  target 0
-    exclude [front_matter, annex_A_informative]
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+instances Checks {
+  instance "oiml_r60" primmel::Check {
+    id = "oiml-r60"
+    schema = "per_file_kind"
+    link = "rules all, allowlist from linker-allowlist.yaml"
+    invariants = ["anchor_scopes", "reference_targets", "dimension_enums", "req_test_form_refs", "store_uniqueness"]
+    coverage = ["closure aspect -> requirement -> test -> form -> verdict", "mapping_coverage per reference component"]
+    text_coverage = "normative_sentences target 1.0; semantic_duplicates target 0; exclude [front_matter, annex_A_informative]"
   }
 }
 
-allowlist_entry {
-  rule ocl-identifiers
-  match "*unresolved identifier 'load' in*"
-  reason "per-load-point variable is indeterminate at verdict time by design"
-  audit_ref analysis/deep-audit-r60.md#F6
+instances AllowlistEntries {
+  instance "ocl_identifiers_load" primmel::AllowlistEntry {
+    rule = "ocl-identifiers"
+    match = "*unresolved identifier 'load' in*"
+    reason = "per-load-point variable is indeterminate at verdict time by design"
+    audit_ref = "analysis/deep-audit-r60.md#F6"
+  }
 }
 ```
 
@@ -321,7 +323,15 @@ The checker's own inputs are models too, and get checked:
   parts, not free text;
 - a coverage allowance (`definitional` verification, informative
   exclusion) is a declared record, an *undeclared* gap is always a
-  finding.
+  finding;
+- the profile manifest resolves: `package.primmel` names a
+  `primmel::Profile` for the required profile version, the namespace
+  URI and evaluator are present, and every `primmel::` instance names a
+  declared profile class (chapter 19, section 19.8);
+- foreign-profile data is preserved losslessly; a foreign semantic
+  request without an adapter fails with the structured
+  `E-PROFILE-FOREIGN-SEMANTICS` diagnostic, never a silent
+  reinterpretation.
 
 ## 11.10 Summary
 

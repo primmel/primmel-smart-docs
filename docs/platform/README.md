@@ -299,28 +299,40 @@ gateway and checklist refs); known-bad sites live in
 `data/<id>/linker-allowlist.yaml` with clause-referenced reasons and go
 STALE when they stop matching; the reconstruction congruence gate
 (§1g, Volume I, chapter 9) proves coverage, order and text identity
-over the `.prd` extracts; (3) compiled sample-data entities against the
+over the fragment documents (`fragments/*.lml`; legacy `.prd`
+extracts); (3) compiled sample-data entities against the
 entity schemas. Proof smokes against a running server: `npx tsx
 scripts/astro-smoke.ts` (61 checks), `npx tsx
 scripts/astro-pwa-smoke.ts` (15 checks).
 
-## B.9 Grammar sketch *(the shipped contract)*
+## B.9 Canonical LML sketch
 
 The platform consumes packages; it declares no language of its own. The
-one contract between package and runtime is the manifest and the
-runtime plug:
+one contract between package and runtime is the canonical LML manifest
+(`primmel::Package`, chapter 19) and the runtime plug:
 
-```prl
-package {
-  id oiml-r60
-  kind rec
-  title "OIML R 60:2021 — R 60 package"
-  version "2021"
-  editions { 2021 2017 2000 1996 }
-  baseUrn "urn:oiml:pub:r:60:2021"
-  uses { iso-iec-17000 iso-iec-17065 iso-iec-17025 iso-iec-17067
-         oiml-cs oiml-smart-core oiml-smart-module-specimen-governance }
-  status current
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+instance "oiml_r60" primmel::Package {
+  id = "oiml-r60"
+  kind = "rec"
+  title = "OIML R 60:2021, R 60 package"
+  version = "2021"
+  editions = ["2021", "2017", "2000", "1996"]
+  base_urn = "urn:oiml:pub:r:60:2021"
+  uses = [
+    "iso-iec-17000", "iso-iec-17065", "iso-iec-17025",
+    "iso-iec-17067", "oiml-cs", "oiml-smart-core",
+    "oiml-smart-module-specimen-governance"
+  ]
+  status = "current"
 }
 ```
 

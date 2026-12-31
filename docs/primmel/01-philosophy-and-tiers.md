@@ -205,12 +205,19 @@ Four artifact kinds carry these models on disk:
 
 | Artifact | Kind | Contents |
 |---|---|---|
-| `.prl` | file | a **model**, the core artifact; plain text, UTF-8 |
-| `.prd` | file | a **Primmel Document**, clause-level extracts of a source standard: the addressable fragments provisions trace to (chapter 9) |
-| `.prm` | file | a **Primmel Map**, a JSON mapping between two models, with per-pair description and justification (chapter 5) |
+| `.lml` | file | a **model**, the core artifact; a canonical LML `primmel::` profile document; legacy `.prl` migrates (chapter 19) |
+| `fragments/*.lml` | file | a **Primmel Document**, a canonical LML `primmel::Document` with clause-level fragments provisions trace to; legacy `.prd` (chapter 9) |
+| `maps/*.lml` | file | a **Primmel Map**, a canonical LML `primmel::Map` with per-pair description and justification; legacy `.prm` JSON (chapter 5) |
 | `.pws/` | directory | a **Primmel Workspace**, records produced by running a model: one YAML file per record, one subdirectory per registry, a `manifest.yaml` at the root |
 
 ![The four artifact kinds and who produces them](../shared/diagrams/artifact-kinds.svg)
+
+Canonical LML is the interchange form of every artifact except the
+workspace records: a model is a canonical LML `primmel::` profile
+document in a `.lml` file, a fragment document lives in
+`fragments/*.lml`, and a map lives in `maps/*.lml`. The legacy `.prl`,
+`.prd` and `.prm` extensions are accepted during the migration window
+described in chapter 19, section 19.7.
 
 ## 1.8 What Primmel v3 is not
 
@@ -240,8 +247,10 @@ rejected (see `shared/alternatives-audit.md` for the full comparison):
 - Anchoring makes coverage a graph property: completeness of
   requirements, tests, forms and verdicts is computed, not opined.
 - Three model kinds (reference, implementation, workspace) answer "who
-  speaks"; four artifact kinds (`.prl`, `.prd`, `.prm`, `.pws`) answer
-  "how it is stored".
+  speaks"; four artifact kinds (`.lml` model, fragment document, map
+  document, `.pws` workspace) answer "how it is stored"; canonical LML
+  is the interchange syntax and the `primmel` profile is its model
+  (chapter 19).
 
 *Next: [Chapter 2, Subjects](02-subjects.md): the center of the primary
 tier and its IS/HAS/DOES anatomy.*

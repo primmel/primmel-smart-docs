@@ -43,6 +43,9 @@ jobs:
       - name: SVG palette contract (diagrams dark-mode safety)
         run: npm run check:svg
 
+      - name: Canonical LML examples check
+        run: npm run check:examples
+
       - name: Build (syncs docs/ → src/content/docs/, Astro, Pagefind, sitemap)
         run: npm run build
 

@@ -80,8 +80,11 @@ expression : the OCL body
 output     : the typed result (Boolean for inv)
 ```
 
-The expression body is the *only* part that is free text; everything
-else is declared structure the linter can check.
+The OCL body is preserved as source text with spans; everything else is
+declared structure the linter can check. In canonical LML the statement
+is structured profile data: `primmel::Formula` (`derive`),
+`primmel::Constraint` (`inv`), `primmel::InputBinding`, `primmel::Output`
+and `primmel::ExpressionNode` instances (chapter 19, section 19.4).
 
 ## 7.3 Binding: the `uses` discipline
 
@@ -222,49 +225,122 @@ quantitatively: `formula.display` carries the normative text ("E_L =
 (average test indication − reference indication) / f") next to the
 machine expression, each symbol referenced to its clause URN.
 
-## 7.8 Grammar sketch *(illustrative v3 syntax)*
+## 7.8 Canonical LML profile sketch
 
-```prl
-# ── a derivation: stereotype derive, bound inputs, typed output ──
-derive e_l on LoadCell {
-  signature "E_L : VerificationInterval"
-  inputs {
-    avg : self.test.avg_indication        from symbol avg_indication
-    ref : self.test.reference_indication  from symbol reference_indication
-    f   : self.parameters.conversion_factor_f
-  }
-  expression ocl{ (avg - ref) / f }
-  output { symbol e_l, unit v, quantity_kind verification_interval }
-  source "urn:oiml:pub:r:60-3:2021#clause-2.1.2"
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
 }
 
-# ── a constraint: stereotype inv, Boolean output ──
-inv measuring_range_coherent on LoadCell {
-  inputs {
-    d_min : self.sample.test_context.d_min
-    e_min : self.family.parameters.e_min
+// ── a derivation: stereotype derive, bound inputs, typed output ──
+instances Expressions {
+  instance "e_l" primmel::Formula {
+    id = "e_l"
+    context = "LoadCell"
+    stereotype = "derive"
+    signature = "E_L : VerificationInterval"
+    body = "ocl{ (avg - ref) / f }"
+    inputs = [ref:(InputBindings.avg), ref:(InputBindings.ref), ref:(InputBindings.f)]
+    output = { symbol = "e_l" unit = "v" quantity_kind = "verification_interval" }
+    source = ["urn:oiml:pub:r:60-3:2021#clause-2.1.2"]
   }
-  expression ocl{ d_min >= e_min }
-  violation "Minimum test load below E_min — the measuring range is misdeclared."
+
+  // ── a constraint: stereotype inv, Boolean output ──
+  instance "measuring_range_coherent" primmel::Constraint {
+    id = "measuring_range_coherent"
+    context = "LoadCell"
+    stereotype = "inv"
+    body = "ocl{ d_min >= e_min }"
+    inputs = [ref:(InputBindings.d_min), ref:(InputBindings.e_min)]
+    violation = "Minimum test load below E_min: the measuring range is misdeclared."
+  }
+
+  // ── a lookup-driven limit: the table is referenced, never restated ──
+  instance "mpe" primmel::Formula {
+    id = "mpe"
+    context = "LoadCell"
+    stereotype = "derive"
+    body = "ocl{ lookupMPE(load, cls, p) }"
+    inputs = [ref:(InputBindings.load), ref:(InputBindings.cls), ref:(InputBindings.p)]
+    output = { symbol = "mpe" unit = "v" }
+  }
+
+  instance "measuring_range_ast" primmel::ExpressionNode {
+    kind = "binary_op"
+    operator = "<="
+    source_text = "sample.test_context.d_max <= model.parameters.e_max"
+  }
 }
 
-# ── a requirement limit (secondary tier): the same shape, anchored ──
-requirement /req/metrological/measuring-range-max {
-  binds_to [sample.test_context.d_max, model.parameters.e_max]
-  limit {
-    expression ocl{ sample.test_context.d_max <= model.parameters.e_max }
-    uses      [sample.test_context.d_max, model.parameters.e_max]
+instances InputBindings {
+  instance "avg" primmel::InputBinding {
+    name = "avg"
+    binding = "self.test.avg_indication"
+    from = "symbol:avg_indication"
+  }
+
+  instance "ref" primmel::InputBinding {
+    name = "ref"
+    binding = "self.test.reference_indication"
+    from = "symbol:reference_indication"
+  }
+
+  instance "f" primmel::InputBinding {
+    name = "f"
+    binding = "self.parameters.conversion_factor_f"
+  }
+
+  instance "d_min" primmel::InputBinding {
+    name = "d_min"
+    binding = "self.sample.test_context.d_min"
+  }
+
+  instance "e_min" primmel::InputBinding {
+    name = "e_min"
+    binding = "self.family.parameters.e_min"
+  }
+
+  instance "load" primmel::InputBinding {
+    name = "load"
+    binding = "self.test.load"
+  }
+
+  instance "cls" primmel::InputBinding {
+    name = "cls"
+    binding = "self.classification.accuracy_class"
+  }
+
+  instance "p" primmel::InputBinding {
+    name = "p"
+    binding = "self.parameters.p_lc"
   }
 }
 
-# ── a lookup-driven limit: the table is referenced, never restated ──
-derive mpe on LoadCell {
-  inputs { load : self.test.load ; cls : self.classification.accuracy_class
-           p    : self.parameters.p_lc }
-  expression ocl{ lookupMPE(load, cls, p) }
-  output { symbol mpe, unit v }
+// ── a requirement limit (secondary tier): the same shape, anchored ──
+instances Requirements {
+  instance "measuring_range_max" primmel::Requirement {
+    id = "/req/metrological/measuring-range-max"
+    binds_to = ["sample.test_context.d_max", "model.parameters.e_max"]
+    limit = ref:(Limits.measuring_range_max)
+  }
+}
+
+instances Limits {
+  instance "measuring_range_max" primmel::Limit {
+    expression = ref:(Expressions.measuring_range_ast)
+    uses = ["sample.test_context.d_max", "model.parameters.e_max"]
+  }
 }
 ```
+
+Each block above is a Primmel profile instance; the structured AST
+nodes (`primmel::ExpressionNode`) carry `source_text` and spans, and
+the expression body stays evaluable by the Primmel evaluator. Other LML
+consumers preserve the expression data without parsing OCL.
 
 ## 7.9 Validation rules
 

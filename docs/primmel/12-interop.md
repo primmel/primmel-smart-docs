@@ -237,40 +237,92 @@ The shipped surface, each piece linted:
   registry integration is the honest ○ remainder.
 
 The alignment with CEN/CENELEC JTC24's eight areas is itself authored
-data, not a prose claim: `data/r60/evaluation/r60-to-dpp.prm` maps the
-R 60 content onto the areas on the existing `.prm` primitive, gated by
+data, not a prose claim: `data/r60/evaluation/r60-to-dpp.prm` (the
+canonical LML form is `maps/r60-to-dpp.lml`, a `primmel::Map`; the
+legacy `.prm` is the JSON form) maps the R 60 content onto the areas on
+the canonical map primitive, gated by
 the coverage calculus, an area neither mapped nor named is a silent
 gap and fails the gate (the record: `docs/dpp-jtc24-alignment.md` in
 the platform repo).
 
-## 12.6 Grammar sketch *(illustrative v3 syntax)*
+## 12.6 Canonical LML interchange, the lossless interface
 
-```prl
-projection reqif-din-99200 of oiml-r60 {
-  spec_objects { document, heading, provision }
-  carry   { statement, modality, clause_hierarchy, provenance_ref, cross_references }
-  drop    { bindings, limits, processes, quantities, applicability, verdicts, forms, mappings }
-  note    "generated artifact; regenerate on build; never patch, never re-import"
+The export projections above are lossy on purpose. Canonical LML is the
+opposite direction and a different contract: it is the **lossless
+interchange interface** for Primmel models and their profile data.
+Primmel is a canonical LML profile (chapter 19): a package is a set of
+canonical LML documents using standard LML constructs plus the versioned
+`primmel::` profile model (namespace `primmel`, URI `urn:primmel:vocab:`,
+profile version `1.0`). LML core grammar is not extended, and every
+Primmel construct maps to a profile class.
+
+The interchange contract:
+
+- **Profile model, not keywords.** Primmel-greater constructs
+  (subjects, requirements, limits, formulas, constraints, processes,
+  forms, verdicts, passports, maps) are profile instances declared in
+  the `primmel` profile model package; any LML tool can import the
+  profile model and read the data without a Primmel parser.
+- **Own-profile round-trip.** A Primmel document parses, materializes
+  and emits a canonical fixed point with no semantic loss.
+- **Foreign-profile preservation.** A document carrying another profile
+  (`selm` for Selagraph, URI `https://www.selagraph.org/ns/selm#`, and
+  other profiles) is parsed, preserved and re-emitted byte-semantically.
+  Foreign semantics are delegated or refused explicitly with structured
+  diagnostics, never silently reinterpreted.
+- **Capability negotiation.** Each profile manifest states name,
+  version, namespace, URI, evaluator and constructs; consumers negotiate
+  against the manifest and capability declarations.
+- **Migration.** Legacy `.prl` input is accepted during the
+  owner-approved migration window and emits canonical LML (chapter 19,
+  section 19.7).
+
+The cross-language guide is [chapter 20](20-selagraph-interop.md):
+Selagraph embeds the Primmel profile model as a canonical LML external
+model library, projects documents carrying Primmel nodes, and delegates
+Primmel checks through the evaluator boundary; Primmel preserves the
+Selagraph profile in the reciprocal direction.
+
+## 12.7 Canonical LML sketch
+
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
 }
 
-projection rdf-core-ontology of oiml-r60 {
-  vocabulary smart   # IEC-ISO Core Ontology
-  map requirement -> smart:Requirement
-  map note/example -> smart:ProvisionSupplement (typed)
-  map clause tree  -> smart:Clause + dcterms:isPartOf
-  map editions     -> dcterms:replaces
-  languages spelling -> bcp47 (lossy, declared)
-  gate shacl { ProvisionShape, ClauseShape, PublicationDocumentShape }
+instances Projections {
+  instance "reqif_din_99200" primmel::Projection {
+    id = "reqif-din-99200"
+    of = "oiml-r60"
+    carry = ["statement", "modality", "clause_hierarchy", "provenance_ref", "cross_references"]
+    drop = ["bindings", "limits", "processes", "quantities", "applicability", "verdicts", "forms", "mappings"]
+    note = "generated artifact; regenerate on build; never patch, never re-import"
+  }
+
+  instance "rdf_core_ontology" primmel::Projection {
+    id = "rdf-core-ontology"
+    of = "oiml-r60"
+    vocabulary = "smart"
+    carry = ["requirement -> smart:Requirement", "note/example -> smart:ProvisionSupplement", "clause tree -> smart:Clause + dcterms:isPartOf", "editions -> dcterms:replaces", "languages spelling -> bcp47 (lossy, declared)"]
+    gate = "shacl { ProvisionShape, ClauseShape, PublicationDocumentShape }"
+  }
 }
 
-attribute output_impedance {
-  kind electrical-resistance ; unit Ω
-  irdi "0112/2///61987#ABP162"          # IEC CDD — a genuine annotation
-  check cdd { syntax, exists, status, unit_symbol_coherent, kind_dimension_coherent }
+instances Attributes {
+  instance "output_impedance" primmel::AttributeDefinition {
+    id = "output_impedance"
+    kind = "electrical-resistance"
+    unit = "ohm"
+    irdi = "0112/2///61987#ABP162"
+  }
 }
 ```
 
-## 12.7 Validation rules
+## 12.8 Validation rules
 
 - a projection declares its `carry` and `drop` lists; everything in
   `carry` is mechanically verified present and faithful in the output
@@ -281,8 +333,9 @@ attribute output_impedance {
   the R 60 export), SHACL shapes for the RDF projection (● the repo
   evaluator and pyshacl both `Conforms: True`);
 - no import path: the kernel accepts no artifact generated from a
-  projection; provenance of every kernel element traces to a `.prd`
-  fragment or an authored model file, never to an export;
+  projection; provenance of every kernel element traces to a canonical
+  fragment document (`fragments/*.lml`; legacy `.prd`) or an authored
+  model file, never to an export;
 - every IRDI on an attribute definition passes R36 `irdi-resolve`
   against the pinned snapshot, syntax, existence, status, unit-symbol
   coherence, quantity-kind↔dimension coherence (●); a deliberate
@@ -292,7 +345,7 @@ attribute output_impedance {
   projection's `languages` clause, an undeclared silent mapping is an
   error.
 
-## 12.8 Summary
+## 12.9 Summary
 
 - Exports are lossy-but-useful projections: generated, regenerated,
   never authored, never re-imported, the kernel stays the source of
@@ -307,6 +360,11 @@ attribute output_impedance {
   SHACL-clean under two evaluators (pyshacl `Conforms: True`), five
   competency questions answered; spelling codes downgrade to BCP 47,
   declared.
+- Canonical LML interchange is lossless and distinct from the export
+  projections: Primmel is a canonical LML profile (`primmel::` model,
+  URI `urn:primmel:vocab:`), foreign profiles such as `selm` are
+  preserved, and capability/evaluator boundaries are declared
+  (chapters 19 and 20).
 - OpenCDD runs the other way, ● shipped: attribute definitions carry
   IEC CDD IRDIs validated by linker rule R36 against the pinned
   `data/opencdd/` snapshot (8 genuine annotations, 5 allowlisted

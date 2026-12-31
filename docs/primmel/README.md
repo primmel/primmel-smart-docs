@@ -15,8 +15,11 @@ validate them, query them, execute them, and reason about them.
 
 Primmel v2 (formerly MMEL) established the four pillars, **data**,
 **process**, **compliance**, **measurement**, and the artifact kinds
-`.prl` / `.prd` / `.prm` / `.pws`. Primmel v3 keeps all of it and adds the
-layer the compliance use-case always needed: **the subject**.
+`.lml` / fragment / map / `.pws` (legacy `.prl` / `.prd` / `.prm`).
+Primmel v3 keeps all of it and adds the layer the compliance use-case
+always needed: **the subject**. Primmel is a canonical LML profile
+(chapter 19); canonical LML is the interchange interface with Selagraph
+and other LML tools (chapter 20).
 
 ## The v2 → v3 delta
 
@@ -51,8 +54,8 @@ layer the compliance use-case always needed: **the subject**.
 7. [Expressions](07-expressions.md), OCL as the one rule language.
 8. [Packages](08-packages.md), composition, modules, editions,
    package-level classification (`scheme_type:`).
-9. [Provenance and documents](09-provenance.md), fragments, `.prd`,
-   reconstruction.
+9. [Provenance and documents](09-provenance.md), fragments, canonical
+   LML fragment documents, reconstruction.
 10. [Multilinguality](10-multilingual.md), ISO 24229.
 11. [Validation](11-validation.md), schemas, the linker, `primmel check`.
 12. [Interop](12-interop.md), ReqIF, RDF/OWL, OpenCDD.
@@ -75,6 +78,14 @@ layer the compliance use-case always needed: **the subject**.
     unified `ref` construct: one typed triple for every citation and
     every cross-model relationship; the predicate registry; the legacy
     spellings it unifies; the edges that stay dedicated.
+19. [Canonical LML and the Primmel profile](19-canonical-lml.md), the
+    canonical LML syntax, the `primmel` profile model, manifests and
+    capabilities, structured expressions, package/fragment/map layouts,
+    foreign-profile preservation, and migration from `.prl`.
+20. [Primmel and Selagraph interoperability](20-selagraph-interop.md),
+    the capability and evaluator boundary, embedding Primmel models in
+    Selagraph, projecting documents, and preserving the Selagraph
+    profile in Primmel.
 
 ## The one-sentence summary
 

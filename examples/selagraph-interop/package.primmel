@@ -1,0 +1,33 @@
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+// The package manifest: a canonical LML instance of primmel::Package.
+// Formerly the bespoke package { ... } block in package.primmel.
+instance "oiml_r60" primmel::Package {
+  id = "oiml-r60"
+  kind = "rec"
+  title = "OIML R 60:2021, R 60 package"
+  version = "2021"
+  editions = ["2021", "2017", "2000", "1996"]
+  base_urn = "urn:oiml:pub:r:60:2021"
+  uses = [
+    "iso-iec-17000", "iso-iec-17065", "iso-iec-17025",
+    "iso-iec-17067", "oiml-cs", "oiml-smart-core",
+    "oiml-smart-module-specimen-governance"
+  ]
+  requires = [
+    "core", "subject-chain-entities", "party-entities",
+    "workflow-entities", "evaluation-skeleton"
+  ]
+  supersedes = ["urn:oiml:pub:r:60:2017"]
+  validity = { from = "2021-01-01" }
+  status = "current"
+  description = "Metrological regulation for load cells: requirements, test procedures, and test report forms."
+  source_collection = "sources/r060/collection.yml"
+  profile = ref:(Profiles.primmel)
+}

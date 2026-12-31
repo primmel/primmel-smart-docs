@@ -1,0 +1,206 @@
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+// ── the primary tier: subject and attributes ──────────────────────
+instances Attributes {
+  instance "e_max" primmel::AttributeDefinition {
+    id = "e_max"
+    name = "Maximum capacity"
+    data_type = "QuantityValue"
+    unit = "kg"
+    kind = "mass"
+    origin = "design_fixed"
+    definition = "Maximum capacity of the load cell, design-fixed on the Model."
+  }
+
+  instance "d_min" primmel::AttributeDefinition {
+    id = "d_min"
+    name = "Minimum test load"
+    data_type = "QuantityValue"
+    unit = "kg"
+    kind = "mass"
+    origin = "test_dependent"
+    definition = "Smallest load applied during test, exhibited per Sample."
+  }
+
+  instance "d_max" primmel::AttributeDefinition {
+    id = "d_max"
+    name = "Maximum test load"
+    data_type = "QuantityValue"
+    unit = "kg"
+    kind = "mass"
+    origin = "test_dependent"
+    definition = "Largest load applied during test, exhibited per Sample."
+  }
+}
+
+instances QuantityValues {
+  instance "e_max_value" primmel::QuantityValue {
+    value = "300"
+    unit = "kg"
+    tolerance = "0"
+    kind = "mass"
+    uncertainty = "0.1"
+  }
+}
+
+instances Subjects {
+  instance "load_cell" primmel::Subject {
+    id = "/subject/load-cell"
+    name = "Load cell"
+    source = ["urn:oiml:pub:r:60-1:2021#clause-3.1.3"]
+    is = "Measuring instrument with accuracy class C6 over the rated range."
+    has = "Attributes e_max, d_min, d_max; state OperationalStates."
+    does = "Behaviors measure and creep."
+  }
+}
+
+// ── the structured expression profile ─────────────────────────────
+instances Expressions {
+  instance "e_l" primmel::Formula {
+    id = "e_l"
+    context = "LoadCell"
+    stereotype = "derive"
+    signature = "E_L : VerificationInterval"
+    body = "ocl{(avg - ref) / f}"
+    display = "E_L = (average test indication - reference indication) / f"
+    inputs = [
+      ref:(InputBindings.avg),
+      ref:(InputBindings.ref),
+      ref:(InputBindings.conversion_factor_f)
+    ]
+    output = { symbol = "e_l" unit = "v" quantity_kind = "verification_interval" }
+    source = ["urn:oiml:pub:r:60-3:2021#clause-2.1.2"]
+  }
+
+  instance "measuring_range_coherent" primmel::Constraint {
+    id = "measuring_range_coherent"
+    context = "LoadCell"
+    stereotype = "inv"
+    body = "ocl{d_min >= e_min}"
+    inputs = [ref:(InputBindings.d_min), ref:(InputBindings.e_min)]
+    violation = "Minimum test load below E_min: the measuring range is misdeclared."
+  }
+
+  instance "mpe" primmel::Formula {
+    id = "mpe"
+    context = "LoadCell"
+    stereotype = "derive"
+    signature = "MPE : QuantityValue"
+    body = "ocl{lookupMPE(load, cls, p)}"
+    inputs = [ref:(InputBindings.load), ref:(InputBindings.cls), ref:(InputBindings.p)]
+    output = { symbol = "mpe" unit = "v" }
+  }
+
+  instance "measuring_range_coherent_ast" primmel::ExpressionNode {
+    kind = "binary_op"
+    operator = "<="
+    source_text = "sample.test_context.d_max <= model.parameters.e_max"
+    left = ref:(ExpressionNodes.d_max)
+    right = ref:(ExpressionNodes.e_max)
+  }
+
+  instance "d_max" primmel::ExpressionNode {
+    kind = "navigation"
+    name = "sample.test_context.d_max"
+    source_text = "sample.test_context.d_max"
+  }
+
+  instance "e_max" primmel::ExpressionNode {
+    kind = "navigation"
+    name = "model.parameters.e_max"
+    source_text = "model.parameters.e_max"
+  }
+}
+
+instances InputBindings {
+  instance "avg" primmel::InputBinding {
+    name = "avg"
+    binding = "self.test.avg_indication"
+    from = "symbol:avg_indication"
+  }
+
+  instance "ref" primmel::InputBinding {
+    name = "ref"
+    binding = "self.test.reference_indication"
+    from = "symbol:reference_indication"
+  }
+
+  instance "conversion_factor_f" primmel::InputBinding {
+    name = "f"
+    binding = "self.parameters.conversion_factor_f"
+  }
+
+  instance "d_min" primmel::InputBinding {
+    name = "d_min"
+    binding = "self.sample.test_context.d_min"
+  }
+
+  instance "e_min" primmel::InputBinding {
+    name = "e_min"
+    binding = "self.family.parameters.e_min"
+  }
+
+  instance "load" primmel::InputBinding {
+    name = "load"
+    binding = "self.test.load"
+  }
+
+  instance "cls" primmel::InputBinding {
+    name = "cls"
+    binding = "self.classification.accuracy_class"
+  }
+
+  instance "p" primmel::InputBinding {
+    name = "p"
+    binding = "self.parameters.p_lc"
+  }
+}
+
+// ── secondary tier: requirements and their limits ─────────────────
+instances Limits {
+  instance "measuring_range_max" primmel::Limit {
+    expression = ref:(Expressions.measuring_range_coherent_ast)
+    uses = ["sample.test_context.d_max", "model.parameters.e_max"]
+  }
+
+  instance "mpe_limit" primmel::Limit {
+    expression = ref:(Expressions.mpe)
+    uses = ["self.test.load", "self.classification.accuracy_class", "self.parameters.p_lc"]
+  }
+}
+
+instances Refs {
+  instance "derives_from_r60_1_5_2" primmel::Ref {
+    predicate = "derives-from"
+    target = "urn:oiml:pub:r:60-1:2021#clause-5.2"
+  }
+}
+
+instances Requirements {
+  instance "measuring_range_max" primmel::Requirement {
+    id = "/req/metrological/measuring-range-max"
+    name = "Maximum load of the measuring range"
+    statement = "The value of the largest load applied to a load cell during test which is expressed in units of mass shall not be greater than E_max."
+    modality = "shall"
+    binds_to = ["sample.test_context.d_max", "model.parameters.e_max"]
+    limit = ref:(Limits.measuring_range_max)
+    refs = [ref:(Refs.derives_from_r60_1_5_2)]
+    source = ["urn:oiml:pub:r:60-1:2021#clause-5.2"]
+  }
+
+  instance "mpe_within" primmel::Requirement {
+    id = "/req/metrological/mpe"
+    name = "Maximum permissible error"
+    statement = "The error of indication shall not exceed the maximum permissible error for the accuracy class."
+    modality = "shall"
+    binds_to = ["sample.indication", "model.classification.accuracy_class"]
+    limit = ref:(Limits.mpe_limit)
+    source = ["urn:oiml:pub:r:60-1:2021#clause-5.5.1"]
+  }
+}

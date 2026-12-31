@@ -11,6 +11,7 @@
     "check": "astro check",
     "check:links": "node scripts/check-links.mjs /primmel-smart-docs/",
     "check:svg": "node scripts/check-svg-palette.mjs",
+    "check:examples": "node scripts/check-examples.mjs",
     "lint:md": "markdownlint-cli2 \"docs/**/*.md\"",
     "astro": "astro"
   },

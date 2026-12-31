@@ -75,6 +75,9 @@ export default defineConfig({
             { label: 'The Model Supply Chain', slug: 'primmel/15-model-supply-chain' },
             { label: 'Views and Lenses', slug: 'primmel/16-views-and-lenses' },
             { label: 'Twin Certification', slug: 'primmel/17-twin-certification' },
+            { label: 'References and Relations', slug: 'primmel/18-references-and-relations' },
+            { label: 'Canonical LML and the Primmel Profile', slug: 'primmel/19-canonical-lml' },
+            { label: 'Primmel and Selagraph Interop', slug: 'primmel/20-selagraph-interop' },
           ],
         },
         {

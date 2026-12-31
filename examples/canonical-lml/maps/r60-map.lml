@@ -1,0 +1,28 @@
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+// A canonical LML map document (formerly a standalone .prm JSON file):
+// a primmel::Map instance whose pairs carry description, justification
+// and coverage. The map is versioned independently of both endpoints.
+instances Maps {
+  instance "r60_model_to_r60_1" primmel::Map {
+    id = "r60-model-to-r60-1"
+    kind = "provenance"
+    pairs = [ref:(MapPairs.measuring_range_max_to_clause_5_2)]
+  }
+}
+
+instances MapPairs {
+  instance "measuring_range_max_to_clause_5_2" primmel::MapPair {
+    from = "/req/metrological/measuring-range-max"
+    to = "R60-1#clause-5.2/s2"
+    description = "Upper bound of the measuring range as a constraint on exhibited test load versus design capacity."
+    justification = "E_max is design-fixed on the Model; d_max is exhibited per Sample; 'shall not be greater' is <=."
+    coverage = "full"
+  }
+}

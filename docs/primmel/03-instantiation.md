@@ -139,7 +139,8 @@ Two discipline rules follow:
 
 ## 3.6 Where instances live
 
-Definitions are authored in `.prl` packages. Instances are produced by
+Definitions are authored in canonical LML packages (`.lml`, chapter 19;
+legacy `.prl` migrates). Instances are produced by
 execution and stored in the **workspace** (`.pws/`): one store per
 registry, one YAML file per record, a manifest at the root. The store
 schema is compiled from the entity classes (registries are *places*;
@@ -148,16 +149,29 @@ demands, no more, no less.
 
 ## 3.7 Grammar sketch *(illustrative v3 syntax)*
 
-```prl
-subject LoadCellModel extends MeasuringInstrumentModel {
-  is { design_parameters { e_max : mass scope model } }
-  has { attributes { d_min : mass scope sample } }
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
 }
 
-instance LC-500-001 of LoadCellModel {
-  has {
-    attributes { serial_number "001" }
-    test_context { d_min 0.02 kg, d_max 400 kg }
+instances Subjects {
+  instance "load_cell_model" primmel::Subject {
+    id = "LoadCellModel"
+    extends = "MeasuringInstrumentModel"
+    design_parameters = ["e_max : mass scope model"]
+    attributes = ["d_min : mass scope sample"]
+  }
+}
+
+instances Instances {
+  instance "lc_500_001" primmel::Instance {
+    id = "LC-500-001"
+    of = "LoadCellModel"
+    attributes = ["serial_number: 001", "test_context.d_min: 0.02 kg", "test_context.d_max: 400 kg"]
   }
 }
 ```

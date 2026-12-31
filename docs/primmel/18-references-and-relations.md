@@ -12,12 +12,13 @@
 Before v3's relation wave, a Primmel package said "this element is
 related to that address" five different ways:
 
-```prl
-form … { references { report-format { "urn:…#clause-4.7" } } }   # role-grouped block
-requirement … { source { doc "urn:…" clause "5.5.1" } }          # doc+clause pair
-field … { references { reference { "urn:…#anx-E" } } }           # the same idea, other shape
-field … { specification_reference "R 60-3, 2.1.2.4" }            # a bare free-text string
-test … { targets { /req/… } }                                    # a bare id list
+```text
+// legacy .prl spellings (unified by the ref construct)
+form ... { references { report-format { "urn:...#clause-4.7" } } }
+requirement ... { source { doc "urn:..." clause "5.5.1" } }
+field ... { references { reference { "urn:...#anx-E" } } }
+field ... { specification_reference "R 60-3, 2.1.2.4" }
+test ... { targets { /req/... } }
 ```
 
 Each spelling had its own parser, its own dump, its own validator, and
@@ -33,16 +34,51 @@ mechanical. This chapter generalises the mechanism.
 
 ## 18.2 The construct: `ref <predicate> "<target>"`
 
-One line, three parts — a typed triple with the enclosing element as
-the subject:
+In canonical LML a ref is a `primmel::Ref` instance (attributes
+`predicate`, `target` and optional `note`), and the enclosing element
+references it or carries its fields. One typed triple, three parts,
+with the enclosing element as the subject:
 
-```prl
-ref report-format "urn:oiml:pub:r:60-3:2021#clause-4.7"
-ref test-procedure "urn:oiml:pub:r:60-2:2021#clause-2.10.2"
-ref derives-from  "urn:oiml:pub:r:60-1:2021#clause-5.5.1"
-ref implements    "urn:oiml:pub:iso-iec:17025:2017#clause-6.4"
-ref equivalent    "urn:oiml:pub:r:76:2006#clause-T.2.2.2"
-ref supersedes    "urn:oiml:pub:r:60:2017"
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+instances Refs {
+  instance "report_format" primmel::Ref {
+    predicate = "report-format"
+    target = "urn:oiml:pub:r:60-3:2021#clause-4.7"
+  }
+
+  instance "test_procedure" primmel::Ref {
+    predicate = "test-procedure"
+    target = "urn:oiml:pub:r:60-2:2021#clause-2.10.2"
+  }
+
+  instance "derives_from" primmel::Ref {
+    predicate = "derives-from"
+    target = "urn:oiml:pub:r:60-1:2021#clause-5.5.1"
+  }
+
+  instance "implements" primmel::Ref {
+    predicate = "implements"
+    target = "urn:oiml:pub:iso-iec:17025:2017#clause-6.4"
+  }
+
+  instance "equivalent" primmel::Ref {
+    predicate = "equivalent"
+    target = "urn:oiml:pub:r:76:2006#clause-T.2.2.2"
+  }
+
+  instance "supersedes" primmel::Ref {
+    predicate = "supersedes"
+    target = "urn:oiml:pub:r:60:2017"
+  }
+}
 ```
 
 - **The subject** is the element the `ref` line sits on (a form, a
@@ -56,9 +92,13 @@ ref supersedes    "urn:oiml:pub:r:60:2017"
 
 A `ref` line may carry a note:
 
-```prl
-ref equivalent "urn:oiml:pub:r:76:2006#clause-T.2.2.2" {
-  note "The R 76 definition of the analogue data processing device is the one R 60-3, 4.6 cites."
+```lml
+instances Refs {
+  instance "equivalent" primmel::Ref {
+    predicate = "equivalent"
+    target = "urn:oiml:pub:r:76:2006#clause-T.2.2.2"
+    note = "The R 76 definition of the analogue data processing device is the one R 60-3, 4.6 cites."
+  }
 }
 ```
 
@@ -84,7 +124,8 @@ The registry is where the semantics live: `kind: citation` edges feed
 the coverage and reconstruction machinery (chapter 9 and 11);
 `kind: semantic` edges feed the model graph (mappings, layering,
 edition lineage). `resolution: must-resolve` is the linker's hook: a
-citation anchor must exist in the `.prd` fragment registry, a semantic
+citation anchor must exist in the canonical fragment document
+(`fragments/*.lml`; legacy `.prd` fragment registry), a semantic
 target must exist as a model element.
 
 ### The core predicate set
@@ -111,17 +152,17 @@ the program's composed registry is the union, and the validation gate
 
 The migration is one-to-one and the round-trip is provable:
 
-| Legacy spelling | Canonical form |
+| Legacy spelling | Canonical LML form |
 |---|---|
-| `references { <role> { "<urn>" … } }` | `ref <role> "<urn>"` per entry |
-| `source { doc "<urn>" clause "<c>" }` | `ref derives-from "<urn>#clause-<c>"` (the anchor is computed, never hand-typed) |
-| `specification_reference "R 60-3, 2.1.2.4"` | `ref cites "…"` with the real URN |
-| `reference { "<urn>" }` | `ref cites "<urn>"` |
+| `references { <role> { "<urn>" … } }` | a `primmel::Ref` instance per entry with `predicate = "<role>"`, `target = "<urn>"` |
+| `source { doc "<urn>" clause "<c>" }` | a `primmel::Ref` instance with `predicate = "derives-from"`, `target = "<urn>#clause-<c>"` (the anchor is computed, never hand-typed) |
+| `specification_reference "R 60-3, 2.1.2.4"` | a `primmel::Ref` instance with `predicate = "cites"` and the real URN |
+| `reference { "<urn>" }` | a `primmel::Ref` instance with `predicate = "cites"`, `target = "<urn>"` |
 
-The codec reads both forms during the transition and dumps the
-canonical form. The byte-clean guards (the round-trip gate and the
-SSOT drift guard, chapter 11) are what make the mechanical re-dump of
-every package safe.
+The codec reads both forms during the transition and dumps canonical LML
+(`primmel::Ref` instances, chapter 19). The byte-clean guards (the
+round-trip gate and the SSOT drift guard, chapter 11) are what make the
+mechanical re-dump of every package safe.
 
 ## 18.5 What stays dedicated — and why
 

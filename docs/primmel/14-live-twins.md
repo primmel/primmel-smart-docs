@@ -99,7 +99,7 @@ is itself declared, mapped, and derived:
   and production data alongside the metrological attributes.
 - **What the standard GOVERNS**, the projection: the Recommendation
   declares the governed twin interface (the endpoint, the served
-  registers, the freshness windows, R 60 does, `model/twin.prl`), and
+  registers, the freshness windows, R 60 does, `model/twin.lml`), and
   the product's projection mapping proves every governed register is
   backed by a product component (the coverage calculus, chapter 5).
   The richer anatomy is *deliberately unmapped*, the filtered richness
@@ -125,13 +125,36 @@ three small primitives:
 
 **`endpoint`** (IS-level), the subject's declared API surface:
 
-```prl
-endpoint lc500_api {
-  operation get_indication   { kind query     serves indication }
-  operation watch_state      { kind subscribe serves state }
-  operation run_self_test    { kind invoke    does self_test }
-  access { public: [get_indication]  registered: [watch_state]  authority: [run_self_test] }
-  profile rest_json
+```lml
+instances Endpoints {
+  instance "lc500_api" primmel::Endpoint {
+    id = "lc500_api"
+    profile = "rest_json"
+    operations = [ref:(Operations.get_indication), ref:(Operations.watch_state), ref:(Operations.run_self_test)]
+    access_public = ["get_indication"]
+    access_registered = ["watch_state"]
+    access_authority = ["run_self_test"]
+  }
+}
+
+instances Operations {
+  instance "get_indication" primmel::Operation {
+    id = "get_indication"
+    kind = "query"
+    serves = "indication"
+  }
+
+  instance "watch_state" primmel::Operation {
+    id = "watch_state"
+    kind = "subscribe"
+    serves = "state"
+  }
+
+  instance "run_self_test" primmel::Operation {
+    id = "run_self_test"
+    kind = "invoke"
+    does = "self_test"
+  }
 }
 ```
 
@@ -142,8 +165,14 @@ timestamp). **Access scopes** name who may call what.
 
 **`serve`** (HAS-level), the binding from an aspect to an operation:
 
-```prl
-serve sample.test_context.d_min via get_indication { fresh_within 5s }
+```lml
+instances ServeBindings {
+  instance "min_serve" primmel::ServeBinding {
+    aspect = "sample.test_context.d_min"
+    operation = "get_indication"
+    fresh_within = "5s"
+  }
+}
 ```
 
 Freshness is part of the binding: the engine must know how old a value
@@ -153,7 +182,7 @@ may be before it stops meaning anything.
 DECLARATION, the endpoint, the served aspects, the operational state
 machine, and the serve capabilities with their `fresh_within` windows
 (what CAN be served and how fresh it must be; R 60 does,
-`model/twin.prl`). The live BINDING, the gateway integration that
+`model/twin.lml`). The live BINDING, the gateway integration that
 actually serves values, is deployment content (`model/gateway.yaml` in
 the consuming package). A declared-but-unbound serve gates nothing: an
 offered capability is not an outage, verdicts stay untouched until a
@@ -255,7 +284,8 @@ push, §12.5). The ACME LC-500 pilot declares
 and its passport serves at `/passport/upi:acme:lc500` (the pilot,
 §14.9). And the JTC24 alignment above is not prose alone: the
 machine-checkable half is authored data, `data/r60/evaluation/
-r60-to-dpp.prm`, the R 60 → JTC24 mapping on the `.prm` primitive with
+r60-to-dpp.prm` (canonical LML `maps/r60-to-dpp.lml`), the R 60 → JTC24
+mapping on the canonical map primitive with
 the coverage gate (an area neither mapped nor named is a silent gap and
 fails), with `docs/dpp-jtc24-alignment.md` in the platform repo as the
 human-readable record, kept current as JTC24 publishes.
@@ -351,47 +381,109 @@ universal subject language.
 
 ## 14.11 Grammar sketch *(illustrative v3 syntax)*
 
-```prl
-subject LoadCellModel {
-  is {
-    endpoint lc500_api { … }          # §14.4
-    promises { mpe_within(class, rated) }
-  }
-  has {
-    serve sample.indication   via get_indication { fresh_within 5s }
-    serve sample.state        via watch_state
-    characteristics { creep c_c = ΔOUT/Δt under constant load }
-  }
-  does { behavior self_test { in () -> out diagnostic_report } }
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
 }
 
-monitor fleet_watch over LoadCellModel {
-  triggers { every 1h ; on signal artifact_arrived ; on change state }
-  evaluate { requirements applicable_to(this.classification) ; promises all }
-  emit     { evidence -> workspace ; verdicts -> verdict_log }
-  escalate { on fail: flag_certificate ; on invalid: open_service_case }
+instances Subjects {
+  instance "load_cell_model" primmel::Subject {
+    id = "LoadCellModel"
+    promises = ["mpe_within(class, rated)"]
+    characteristics = ["creep c_c = deltaOUT/deltat under constant load"]
+    behaviors = ["self_test: in () -> out diagnostic_report"]
+  }
+}
+
+instances Endpoints {
+  instance "lc500_api" primmel::Endpoint {
+    id = "lc500_api"
+    profile = "rest_json"
+    access_public = ["get_indication"]
+    access_registered = ["watch_state"]
+    access_authority = ["run_self_test"]
+  }
+}
+
+instances ServeBindings {
+  instance "indication_serve" primmel::ServeBinding {
+    aspect = "sample.indication"
+    operation = "get_indication"
+    fresh_within = "5s"
+  }
+
+  instance "state_serve" primmel::ServeBinding {
+    aspect = "sample.state"
+    operation = "watch_state"
+  }
+}
+
+instances Monitors {
+  instance "fleet_watch" primmel::Monitor {
+    id = "fleet_watch"
+    target = "LoadCellModel"
+    triggers = ["every 1h", "on signal artifact_arrived", "on change state"]
+    evaluate = ["requirements applicable_to(this.classification)", "promises all"]
+    emit = ["evidence -> workspace", "verdicts -> verdict_log"]
+    escalate = ["on fail: flag_certificate", "on invalid: open_service_case"]
+  }
 }
 ```
 
-```prl
-subject LoadCellModel {
-  is {
-    endpoint lc500_api { … }          # §14.4
-    promises { mpe_within(class, rated) }
-  }
-  has {
-    serve sample.indication   via get_indication { fresh_within 5s }
-    serve sample.state        via watch_state
-    characteristics { creep c_c = ΔOUT/Δt under constant load }
-  }
-  does { behavior self_test { in () -> out diagnostic_report } }
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
 }
 
-monitor fleet_watch over LoadCellModel {
-  triggers { every 1h ; on signal artifact_arrived ; on change state }
-  evaluate { requirements applicable_to(this.classification) ; promises all }
-  emit     { evidence -> workspace ; verdicts -> verdict_log }
-  escalate { on fail: flag_certificate ; on invalid: open_service_case }
+instances Subjects {
+  instance "load_cell_model" primmel::Subject {
+    id = "LoadCellModel"
+    promises = ["mpe_within(class, rated)"]
+    characteristics = ["creep c_c = deltaOUT/deltat under constant load"]
+    behaviors = ["self_test: in () -> out diagnostic_report"]
+  }
+}
+
+instances Endpoints {
+  instance "lc500_api" primmel::Endpoint {
+    id = "lc500_api"
+    profile = "rest_json"
+    access_public = ["get_indication"]
+    access_registered = ["watch_state"]
+    access_authority = ["run_self_test"]
+  }
+}
+
+instances ServeBindings {
+  instance "indication_serve" primmel::ServeBinding {
+    aspect = "sample.indication"
+    operation = "get_indication"
+    fresh_within = "5s"
+  }
+
+  instance "state_serve" primmel::ServeBinding {
+    aspect = "sample.state"
+    operation = "watch_state"
+  }
+}
+
+instances Monitors {
+  instance "fleet_watch" primmel::Monitor {
+    id = "fleet_watch"
+    target = "LoadCellModel"
+    triggers = ["every 1h", "on signal artifact_arrived", "on change state"]
+    evaluate = ["requirements applicable_to(this.classification)", "promises all"]
+    emit = ["evidence -> workspace", "verdicts -> verdict_log"]
+    escalate = ["on fail: flag_certificate", "on invalid: open_service_case"]
+  }
 }
 ```
 
@@ -399,30 +491,49 @@ A COMPOSITE subject declares its composition as a first-class anatomy
 facet (TODO.integration/14, the YAML sidecar it replaces proved the
 shape first, TODO.v3/03):
 
-```prl
-subject CGMSystem {
-  is {
-    endpoint cgm_system_api { … }
-    composed_of {
-      component analyzer {
-        product acme-cgm-200@2026      # the pinned import (C83)
-        endpoint cgm_api               # its projection serves on
-        serial "CGM200-DEMO-0001"
-        certificate null               # uncertified ⇒ DECLARED partial
-      }
-      component sample_line {
-        product acme-cgm-system/sample-line@2026
-        endpoint sample_line_api
-        serial "CGM200-SL-0001"
-        certificate null
-      }
-      decomposition {
-        sample.indication_co -> analyzer.indication_co
-        sample.test_context.flow -> sample_line.flow
-        sample.state -> rule any_fault_else_analyzer
-      }
-      revision 1
-    }
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+instances Subjects {
+  instance "cgm_system" primmel::Subject {
+    id = "CGMSystem"
+  }
+}
+
+instances Compositions {
+  instance "cgm_system_composition" primmel::Composition {
+    id = "cgm_system_composition"
+    revision = "1"
+    components = [ref:(Components.analyzer), ref:(Components.sample_line)]
+    decomposition = [
+      "sample.indication_co -> analyzer.indication_co",
+      "sample.test_context.flow -> sample_line.flow",
+      "sample.state -> rule any_fault_else_analyzer"
+    ]
+  }
+}
+
+instances Components {
+  instance "analyzer" primmel::Component {
+    id = "analyzer"
+    product = "acme-cgm-200@2026"
+    endpoint = "cgm_api"
+    serial = "CGM200-DEMO-0001"
+    certificate = null
+  }
+
+  instance "sample_line" primmel::Component {
+    id = "sample_line"
+    product = "acme-cgm-system/sample-line@2026"
+    endpoint = "sample_line_api"
+    serial = "CGM200-SL-0001"
+    certificate = null
   }
 }
 ```

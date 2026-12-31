@@ -1,0 +1,33 @@
+use primmel from "../canonical-lml/primmel-profile.lml"
+
+~~ Verification
+
+The document imports the Primmel profile model package as a canonical
+LML external model library. It never reimplements Primmel semantics:
+the requirement and limit below are model nodes, and Primmel checks are
+delegated through the optional evaluator adapter.
+
+{
+  type: primmel.requirement
+  id: /req/metrological/measuring-range-max
+  name: Maximum load of the measuring range
+  modality: shall
+  binds_to: [sample.test_context.d_max, model.parameters.e_max]
+  statement: The value of the largest load applied to a load cell during test shall not be greater than E_max.
+}
+
+{
+  type: primmel.limit
+  id: measuring_range_max
+  uses: [sample.test_context.d_max, model.parameters.e_max]
+}
+
+{
+  type: primmel.quantity-value
+  id: e_max_value
+  value: 300
+  unit: kg
+  kind: mass
+}
+
+project(document, target: "html")

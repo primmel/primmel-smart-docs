@@ -1,0 +1,31 @@
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+// The Primmel profile manifest: a canonical LML instance of
+// primmel::Profile. It is the interop entry point: name, version,
+// namespace, namespace URI, the evaluator that owns Primmel's
+// executable semantics, and the profile constructs a consumer may
+// negotiate.
+instance "primmel" primmel::Profile {
+  name = "primmel"
+  version = "1.0"
+  namespace = "primmel"
+  uri = "urn:primmel:vocab:"
+  evaluator = "urn:primmel:evaluator:ocl"
+  constructs = [
+    "profile", "capability", "package", "document", "fragment",
+    "sentence", "subject", "attribute_definition", "datum",
+    "requirement", "limit", "formula", "constraint", "calculation",
+    "expression", "expression_node", "input_binding", "output",
+    "quantity_value", "symbol", "process", "step", "gateway",
+    "form", "subform", "field", "verdict", "evidence_record",
+    "test_run", "term", "text", "spelling", "ref", "map",
+    "map_pair", "passport", "endpoint", "serve_binding", "monitor",
+    "check", "allowlist_entry", "projection", "discrepancy_record"
+  ]
+}

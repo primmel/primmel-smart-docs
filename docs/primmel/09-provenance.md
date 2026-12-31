@@ -1,9 +1,10 @@
 # Chapter 9, Provenance and Documents
 
 > *In this chapter:* the two-level provenance system, clause references
-> and fragment addresses, both shipped, the `.prd` document artifact,
-> model↔document maps, and the reconstruction loop that proves a model
-> still says what its source says.
+> and fragment addresses, both shipped, the fragment document artifact
+> (canonical LML `fragments/*.lml`; legacy `.prd`), model↔document maps,
+> and the reconstruction loop that proves a model still says what its
+> source says.
 
 ---
 
@@ -95,12 +96,15 @@ clause*, not *which sentence*, and it cannot support reconstruction,
 because a clause is not addressable at the granularity a model element
 actually interprets.
 
-## 9.3 Level 2, fragments and the `.prd` artifact (●, shipped, task 24)
+## 9.3 Level 2, fragments and the fragment document (●, shipped, task 24)
 
 The fine level decomposes each source document into **addressable
-fragments**, published as a **`.prd` file**, the Primmel Document, the
-formal successor of the Demo `.sdc` seed. The R 60 package ships one
-extract per part (`data/r60/sources-prd/r60-{1,2,3}.prd.yaml`, schema
+fragments**, published in canonical LML as a **`fragments/*.lml`
+document** holding `primmel::Document`, `primmel::Fragment` and
+`primmel::Sentence` instances (legacy `.prd`, the Primmel Document, the
+formal successor of the Demo `.sdc` seed; chapter 19, section 19.5).
+The R 60 package ships one extract per part
+(`data/r60/sources-prd/r60-{1,2,3}.prd.yaml`, schema
 `data/schemas/prd.yaml`, regenerable from `sources/r060/`, never
 hand-edited). A fragment is:
 
@@ -120,8 +124,9 @@ attributes and requirements, beside the URN-string forms. The clause
 URN remains as the coarse, human-legible citation; the fragment address
 is the machine-checkable one, and linker rule **R27
 `fragment-references`** resolves every binding against the cited
-document's `.prd` extract (bindings citing documents with no loaded
-extract, external vocabularies, are skipped). A requirement's
+document's fragment document (legacy `.prd` extract; bindings citing
+documents with no loaded extract, external vocabularies, are skipped).
+A requirement's
 provenance answers "R 60-1, 5.2, second sentence", and a reviewer no
 longer has to guess which of the clause's five sentences the `limit`
 expression interprets. The twin direction reuses the machinery one
@@ -132,8 +137,9 @@ a buyer or a DPP registry resolves (●, chapter 14, §14.6).
 ## 9.4 Model↔document maps
 
 The relation between a model and its source document is recorded as a
-**`.prm` map** (chapter 5), the same artifact kind that maps
-implementation models to reference models, applied to a second purpose.
+**map document** (`maps/*.lml`, a canonical LML `primmel::Map`; legacy
+`.prm`, chapter 5), the same artifact kind that maps implementation
+models to reference models, applied to a second purpose.
 Where a compliance mapping reads "fulfilling A fulfils B", a provenance
 mapping reads "**element A realizes fragment B**". Each pair carries the
 same two fields:
@@ -145,8 +151,9 @@ same two fields:
   design parameter of the Model; the test load is exhibited per Sample;
   the clause's 'shall not be greater' is the `<=` limit").
 
-Keeping this in a `.prm` rather than inline has the same payoff as in
-chapter 5: the map is versioned independently of both endpoints, so an
+Keeping this in a map document rather than inline has the same payoff
+as in chapter 5: the map is versioned independently of both endpoints,
+so an
 edition change of the source document (chapter 13) invalidates the map
 without touching the model.
 
@@ -221,53 +228,100 @@ Four document-machinery constructs round out the picture:
   never as text, so "the table" and "the requirement citing the table"
   have separate, checkable provenance.
 
-## 9.7 Grammar sketch *(illustrative v3 syntax)*
+## 9.7 Canonical LML sketch
 
-```prl
-document R60-1 {
-  urn "urn:oiml:pub:r:60-1:2021"
-  extract of "sources/r060/1"
+```lml
+lml "1.0"
+require "primmel/1.0"
 
-  fragment clause-5.2 {
-    kind provision
-    normative true
-    title "Measuring range"
-    sentence s1 "The value of the smallest load applied to a load cell
-                 during test … shall not be less than E_min."
-    sentence s2 "The value of the largest load applied to a load cell
-                 during test … shall not be greater than E_max."
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+instances Documents {
+  instance "r60_1" primmel::Document {
+    id = "R60-1"
+    urn = "urn:oiml:pub:r:60-1:2021"
+    extract_of = "sources/r060/1"
+    fragments = [ref:(Fragments.clause_5_2)]
   }
 }
 
-requirement /req/metrological/measuring-range-max {
-  statement text/…                          # chapter 10 content set
-  provenance { source R60-1#clause-5.2/s2 } # fragment address
-  binds_to [sample.test_context.d_max, model.parameters.e_max]
-  limit ocl{ sample.test_context.d_max <= model.parameters.e_max }
-}
-
-map r60-model-to-r60-1 (provenance) {
-  mapping {
-    from /req/metrological/measuring-range-max
-    to   R60-1#clause-5.2/s2
-    description   "Upper bound of the measuring range as a constraint on exhibited test load vs design capacity."
-    justification "E_max is design-fixed on the Model; d_max is exhibited per Sample; 'shall not be greater' is <=."
+instances Fragments {
+  instance "clause_5_2" primmel::Fragment {
+    id = "clause-5.2"
+    document = "R60-1"
+    kind = "provision"
+    normative = true
+    title = "Measuring range"
+    sentences = [ref:(Sentences.clause_5_2_s1), ref:(Sentences.clause_5_2_s2)]
   }
 }
 
-reconstruct R60-1 from oiml-r60 {
-  order   by fragment address
-  check   { coverage, order, text_identity }
+instances Sentences {
+  instance "clause_5_2_s1" primmel::Sentence {
+    id = "s1"
+    text = "The value of the smallest load applied to a load cell during test shall not be less than E_min."
+  }
+
+  instance "clause_5_2_s2" primmel::Sentence {
+    id = "s2"
+    text = "The value of the largest load applied to a load cell during test shall not be greater than E_max."
+  }
 }
 
-discrepancy_record pd-02-vs-od-01-expert-review-cycle {
-  status resolved
-  summary "PD-02, 11.1 prescribes a four-year expert-review cycle 'as
-    outlined in OD-01, 13.4', which prescribes a 3-yearly cycle"
-  sources { "urn:oiml:pub:cs:pd-02:2022#clause-11.1"
-            "urn:oiml:pub:cs:od-01:2022#clause-13.4" }
-  resolution annotated_only          # follows_clause_x ⇒ governing required
-  rationale "Both official texts verified verbatim … a CID-01 clarification candidate."
+instances Requirements {
+  instance "measuring_range_max" primmel::Requirement {
+    id = "/req/metrological/measuring-range-max"
+    statement = "text/measuring-range-max.statement"
+    provenance = ["R60-1#clause-5.2/s2"]
+    binds_to = ["sample.test_context.d_max", "model.parameters.e_max"]
+    limit = ref:(Limits.measuring_range_max)
+  }
+}
+
+instances Limits {
+  instance "measuring_range_max" primmel::Limit {
+    uses = ["sample.test_context.d_max", "model.parameters.e_max"]
+  }
+}
+
+instances Maps {
+  instance "r60_model_to_r60_1" primmel::Map {
+    id = "r60-model-to-r60-1"
+    kind = "provenance"
+    pairs = [ref:(MapPairs.measuring_range_max_to_clause_5_2)]
+  }
+}
+
+instances MapPairs {
+  instance "measuring_range_max_to_clause_5_2" primmel::MapPair {
+    from = "/req/metrological/measuring-range-max"
+    to = "R60-1#clause-5.2/s2"
+    description = "Upper bound of the measuring range as a constraint on exhibited test load versus design capacity."
+    justification = "E_max is design-fixed on the Model; d_max is exhibited per Sample; 'shall not be greater' is <=."
+  }
+}
+
+instances Reconstructions {
+  instance "r60_1_from_oiml_r60" primmel::Reconstruction {
+    document = "R60-1"
+    of = "oiml-r60"
+    order = "fragment address"
+    checks = ["coverage", "order", "text_identity"]
+  }
+}
+
+instances DiscrepancyRecords {
+  instance "pd_02_vs_od_01" primmel::DiscrepancyRecord {
+    id = "pd-02-vs-od-01-expert-review-cycle"
+    status = "resolved"
+    summary = "PD-02, 11.1 prescribes a four-year expert-review cycle as outlined in OD-01, 13.4, which prescribes a 3-yearly cycle."
+    sources = ["urn:oiml:pub:cs:pd-02:2022#clause-11.1", "urn:oiml:pub:cs:od-01:2022#clause-13.4"]
+    resolution = "annotated_only"
+    rationale = "Both official texts verified verbatim; a CID-01 clarification candidate."
+  }
 }
 ```
 
@@ -276,11 +330,12 @@ discrepancy_record pd-02-vs-od-01-expert-review-cycle {
 - every content element carries a clause reference; every clause
   reference resolves against the references registry (● linker);
 - every fragment address resolves to a declared fragment in the cited
-  `.prd` document (● linker rule R27 `fragment-references`); fragment
-  addresses are unique per document;
-- a `.prm` provenance map's endpoints both resolve, the model element
-  and the fragment, and its direction is model → document, never the
-  reverse;
+  fragment document (`fragments/*.lml`; legacy `.prd`; ● linker rule
+  R27 `fragment-references`); fragment addresses are unique per
+  document;
+- a map document's endpoints (a `primmel::Map`; legacy `.prm`) both
+  resolve, the model element and the fragment, and its direction is
+  model → document, never the reverse;
 - the reconstruction stream covers every normative fragment of the
   source; a coverage gap, an order inversion, or a text mismatch fails
   the congruence check (● validate §1g, mutation-proven in
@@ -301,10 +356,11 @@ discrepancy_record pd-02-vs-od-01-expert-review-cycle {
 - Level 1 (● today): clause URNs on every element, a references
   registry, source-discrepancy records on nodes and `discrepancy_record`
   at the corpus level, a pinned source collection.
-- Level 2 (● task 24): `.prd` fragments, addressable, typed,
-  normativity-marked, text-bearing, bound from model elements and
-  resolved by linker rule R27.
-- Model↔document relations are `.prm` maps: description + justification,
+- Level 2 (● task 24): fragment documents (`fragments/*.lml`; legacy
+  `.prd`), addressable, typed, normativity-marked, text-bearing, bound
+  from model elements and resolved by linker rule R27.
+- Model↔document relations are map documents (`maps/*.lml`, a
+  `primmel::Map`; legacy `.prm` maps): description + justification,
   versioned independently of both endpoints.
 - Reconstruction emits the ordered fragment stream; congruence =
   coverage + order + text identity, shipped and gated (● validate §1g):

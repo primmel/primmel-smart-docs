@@ -1,0 +1,51 @@
+lml "1.0"
+require "primmel/1.0"
+require "selm/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+// A foreign profile namespace. Primmel does not own this profile: it
+// parses the declarations, preserves the data losslessly and re-emits
+// it unchanged. Semantics are delegated or refused explicitly, never
+// silently reinterpreted.
+namespace selm {
+  uri "https://www.selagraph.org/ns/selm#"
+  prefix "selm"
+}
+
+// Primmel-owned data.
+instances Requirements {
+  instance "measuring_range_max" primmel::Requirement {
+    id = "/req/metrological/measuring-range-max"
+    name = "Maximum load of the measuring range"
+    statement = "The value of the largest load applied to a load cell during test shall not be greater than E_max."
+    modality = "shall"
+    binds_to = ["sample.test_context.d_max", "model.parameters.e_max"]
+    source = ["urn:oiml:pub:r:60-1:2021#clause-5.2"]
+  }
+}
+
+// Foreign-profile data, preserved losslessly through Primmel load/dump.
+// The evaluator refuses to execute selm semantics without an adapter:
+//   E-PROFILE-FOREIGN-SEMANTICS: profile "selm/1.0" is not owned by
+//   evaluator "urn:primmel:evaluator:ocl"; data preserved, execution
+//   refused (no adapter for https://www.selagraph.org/ns/selm#).
+instances SelagraphDocuments {
+  instance "doc" selm::Document {
+    id = "doc"
+    title = "Cross-profile document"
+    profile = "selm/1.0"
+    sections = [ref:(SelagraphSections.scope)]
+  }
+}
+
+instances SelagraphSections {
+  instance "scope" selm::Section {
+    id = "scope"
+    title = "Scope"
+    content = "The document section authored in the Selagraph profile."
+  }
+}

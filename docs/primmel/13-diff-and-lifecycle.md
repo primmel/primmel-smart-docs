@@ -131,15 +131,23 @@ Lifecycle relations, **supersedes / replaces**, **validity windows**,
 **status**, are declared on the package manifest, never inside subject
 models. The shipped R 60 manifest carries all three:
 
-```prl
-package {
-  id oiml-r60
-  kind rec
-  version   "2021"
-  editions  { 2021 2017 2000 1996 }
-  supersedes { urn:oiml:pub:r:60:2017 }
-  validity  { from 2021-01-01 }        # window opens; closes when superseded
-  status current                       # | preview | superseded | withdrawn
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+instance "oiml_r60" primmel::Package {
+  id = "oiml-r60"
+  kind = "rec"
+  version = "2021"
+  editions = ["2021", "2017", "2000", "1996"]
+  supersedes = ["urn:oiml:pub:r:60:2017"]
+  validity = { from = "2021-01-01" }
+  status = "current"
 }
 ```
 
@@ -180,7 +188,7 @@ r60-demo-2021/    the fictional 2021 baseline — a full small model
                   four requirements), honestly labeled fictional
 r60-demo-2027/    the 2027 successor — the SAME model shape with
                   three honest changes, and supersedes { urn:…:2021 }
-acme-dlc/         the demo product — map_profile to EACH edition
+acme-dlc/         the demo product — a primmel::Map instance per edition
                   (compliance-as-references)
 ```
 
@@ -196,9 +204,10 @@ elements: +2 -0 ~4 >0 (8 unchanged)
   ~ attributeDefinitions warm_up_time / subjects DemoLoadCell
 ```
 
-**Compliance-as-references.** The product carries one `map_profile`
-per edition, `r60-demo-2021-map.prl` is never edited when the
-successor lands; `r60-demo-2027-map.prl` is ADDED beside it (with the
+**Compliance-as-references.** The product carries one map document
+(`primmel::Map`, formerly `map_profile`) per edition;
+`r60-demo-2021-map.lml` is never edited when the successor lands;
+`r60-demo-2027-map.lml` is ADDED beside it (with the
 added clause's new reference). The auditor reads each edition lens
 independently, never a merged claim (the multi-standard projection's
 own rule, §16). The pair lints clean: the successor's `supersedes`
@@ -253,26 +262,39 @@ the twin never re-queried, re-judged verdicts appended marked, never
 rewritten (● task 34, smart 90ff7c8), so a fleet's year of continuous
 verdicts re-judges against a new edition exactly as a lab report does.
 
-## 13.6 Grammar sketch *(illustrative v3 syntax)*
+## 13.6 Canonical LML sketch
 
-```prl
-diff oiml-r60@2017 -> oiml-r60@2021 {
-  added   [ /cc/electronic/emc-susceptibility (secondary, test) ]
-  removed [ /form/legacy-annex-c (secondary, form) ]
-  changed [ /req/metrological/mpe-table : limit ]
-  moved   [ /req/technical/software : re-anchored model.parameters -> model.software ]
-  mappings {
-    added   [ lab-sop-7 -> /cc/metrological/repeatability ]
-    removed [ lab-sop-3 -> /cc/legacy ]
-    coverage_delta { /req/metrological : full -> full ; /req/legacy : partial -> no cover }
-  }
-  clause_drift [ R60-3#2.1.7 reworded — cited by 2 elements ]
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
 }
 
-edition oiml-r60@2021 of oiml-r60 {
-  pin   content@2021                  # arbitrary packaging over unchanged subjects
-  diff  oiml-r60@2017 -> oiml-r60@2021
-  declare { supersedes urn:oiml:pub:r:60:2017 ; validity { from 2021-01-01 } }
+instances Diffs {
+  instance "oiml_r60_2017_to_2021" primmel::Diff {
+    from = "oiml-r60@2017"
+    to = "oiml-r60@2021"
+    added = ["/cc/electronic/emc-susceptibility (secondary, test)"]
+    removed = ["/form/legacy-annex-c (secondary, form)"]
+    changed = ["/req/metrological/mpe-table : limit"]
+    moved = ["/req/technical/software : re-anchored model.parameters -> model.software"]
+    mappings = ["added: lab-sop-7 -> /cc/metrological/repeatability", "removed: lab-sop-3 -> /cc/legacy"]
+    clause_drift = ["R60-3#2.1.7 reworded, cited by 2 elements"]
+  }
+}
+
+instances Editions {
+  instance "oiml_r60_2021" primmel::Edition {
+    id = "oiml-r60@2021"
+    of = "oiml-r60"
+    pin = "content@2021"
+    diff = ref:(Diffs.oiml_r60_2017_to_2021)
+    supersedes = ["urn:oiml:pub:r:60:2017"]
+    validity_from = "2021-01-01"
+  }
 }
 ```
 
