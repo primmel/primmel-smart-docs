@@ -14,8 +14,8 @@ contract: pick a Recommendation, point at a live twin endpoint (a
 Primmel SMART Twin, a real instrument or a simulated one), and the
 page derives everything else from the Recommendation's OWN declared
 twin interface (`model/twin.yaml`, generated from the package's
-`twin.prl`, the single source of truth). Nothing about a specific
-instrument is hard-coded: a new Recommendation ships a `twin.prl` and
+`twin.lml`, the single source of truth). Nothing about a specific
+instrument is hard-coded: a new Recommendation ships a `twin.lml` and
 the page works.
 
 Today four Recommendations declare the interface, R 60 (load cells),

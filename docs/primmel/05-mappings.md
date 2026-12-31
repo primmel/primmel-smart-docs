@@ -106,37 +106,80 @@ haven't?*, from a document chase to a query.
 
 Two equivalent forms; pick per maintenance style:
 
-**In-model** (`map_profile` in the `.prl` file):
+**In-model** (a `primmel::Map` instance in a canonical LML `.lml` file;
+formerly `map_profile` in `.prl`):
 
-```prl
-map_profile StdS {
-  mapping {
-    OpA -> StdS#Process5
-    OpB -> StdS#Process3
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+instances Maps {
+  instance "std_s" primmel::Map {
+    id = "StdS"
+    pairs = [ref:(MapPairs.op_a), ref:(MapPairs.op_b)]
+  }
+}
+
+instances MapPairs {
+  instance "op_a" primmel::MapPair {
+    from = "OpA"
+    to = "StdS#Process5"
+  }
+
+  instance "op_b" primmel::MapPair {
+    from = "OpB"
+    to = "StdS#Process3"
   }
 }
 ```
 
-Per-pair metadata blocks (`description` / `justification` / `coverage`)
-extend any pair in v3: `OpA -> StdS#Process5 { description "…" coverage full }`.
+Each pair is a `primmel::MapPair` instance carrying `description`,
+`justification` and `coverage` attributes:
 
-**Standalone** `.prm` file (JSON), richer per-pair metadata, versioned
+```lml
+instances MapPairs {
+  instance "op_a" primmel::MapPair {
+    from = "OpA"
+    to = "StdS#Process5"
+    description = "Automatic batch logging fulfils the record requirement."
+    justification = "The roaster writes the batch record on batch completion."
+    coverage = "full"
+  }
+}
+```
+
+**Standalone** canonical LML map document (`maps/*.lml`, a
+`primmel::Map` instance; the legacy `.prm` JSON form is accepted during
+the migration window), richer per-pair metadata, versioned
 independently of the models:
 
-```json
-{
-  "@type": "Primmel_MAP",
-  "id": "OrgO-to-StandardS",
-  "mapSet": {
-    "StdS": {
-      "id": "StdS",
-      "mappings": {
-        "OpA": { "StdS#Process5": {
-          "description": "Automatic batch logging fulfils the record requirement.",
-          "justification": "The roaster writes the batch record on batch completion."
-        } }
-      }
-    }
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+instances Maps {
+  instance "org_o_to_standard_s" primmel::Map {
+    id = "OrgO-to-StandardS"
+    pairs = [ref:(MapPairs.op_a)]
+  }
+}
+
+instances MapPairs {
+  instance "op_a" primmel::MapPair {
+    from = "OpA"
+    to = "StdS#Process5"
+    description = "Automatic batch logging fulfils the record requirement."
+    justification = "The roaster writes the batch record on batch completion."
   }
 }
 ```
@@ -144,7 +187,8 @@ independently of the models:
 Cross-model references use the **`Namespace#ElementID`** aliasing
 pattern: the implementation model declares local copies of the reference
 elements it maps to (e.g. `StdS#Process5`), and provisions/references
-resolve to the same clause in the source `.prd` extract.
+resolve to the same clause in the source fragment document
+(`fragments/*.lml`; legacy `.prd` extract).
 
 ## 5.6 The mapping space: layers, imports, multi-targets, views
 

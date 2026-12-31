@@ -167,8 +167,8 @@ A process's HAS is where its memory lives:
   primmel-ts 490bacc; proof: the kernel's `process-register-initials`
   suite):
 
-  ```prl
-  registers { capacity : mass = 50 kg   remark : string = "unloaded" }
+  ```lml
+  registers = ["capacity : mass = 50 kg", "remark : string = unloaded"]
   ```
 
   The literal contract is the instance-value contract of chapter 6: one
@@ -294,39 +294,33 @@ The same process concept, three voices:
 
 ## 4.11 Grammar sketch *(illustrative v3 syntax)*
 
-```prl
-process creep_test {
-  is {
-    signature {
-      in  applied_load : mass, duration : time
-      out indication_series : mass[]
-    }
-    preconditions { ocl{ self.state = #ready and self.warmed_up } }
-    executor lab
-    activity_kind [testing]              # classification, not inheritance
-    source { doc "urn:oiml:pub:r:60-2:2021" clause "2.10.1" }
-  }
-  has {
-    registers { applied_load : mass = 50 kg   stabilized : string = "pending" }
-  }
-  does {
-    start_event s
-    action stabilize   { executor actor  write conditions_log }
-    action apply_load  { executor actor  set applied_load }
-    action hold        { executor machine wait duration }
-    action record      { executor machine capture indication_series }
-    end_event e
-    flow { s -> stabilize -> apply_load -> hold -> record -> e }
-  }
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
 }
 
-process review {
-  is { activity_kind [review] }
-  segregation [{
-    kind case_personnel_disjoint         # cross-process, per case,
-    pair [review, evaluation]            # members are process ids
-    clause "iso-iec-17065:7.5.1"         # — never roles, never prose
-  }]
+instances Processes {
+  instance "creep_test" primmel::Process {
+    id = "creep_test"
+    name = "Creep test"
+    signature = "in applied_load : mass, duration : time; out indication_series : mass[]"
+    preconditions = ["ocl{ self.state = #ready and self.warmed_up }"]
+    executor = "lab"
+    activity_kind = ["testing"]
+    source = ["urn:oiml:pub:r:60-2:2021#clause-2.10.1"]
+    registers = ["applied_load : mass = 50 kg", "stabilized : string = pending"]
+    flow = ["s -> stabilize -> apply_load -> hold -> record -> e"]
+  }
+
+  instance "review" primmel::Process {
+    id = "review"
+    activity_kind = ["review"]
+    segregation = ["kind case_personnel_disjoint, pair [review, evaluation], clause iso-iec-17065:7.5.1"]
+  }
 }
 ```
 

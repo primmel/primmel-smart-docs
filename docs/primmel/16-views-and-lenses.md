@@ -18,7 +18,8 @@ the QMS reference, while the model stays whole. This chapter makes the
 view precise.
 
 **The projected view is reference-shaped.** A lens over an
-implementation model and one of its `map_profile` namespaces is:
+implementation model and one of its map profiles (`primmel::Map`
+instances in canonical LML; formerly `map_profile`) is:
 
 1. the **reference model's process tree**, each node decorated with its
    computed coverage level and the implementation elements that fulfil
@@ -43,7 +44,7 @@ Two consequences worth internalizing:
   that every element serves *some* declared standard.
 - **A view never mutates anything (C26).** The discipline holds at
   three layers: the linter rejects a view that names an undeclared
-  element or an `against` namespace with no declared `map_profile`; the
+  element or an `against` namespace with no declared map profile; the
   kernel's projection is deeply frozen (the input report is provably
   untouched); the platform's lens service only reads packages and
   writes a generated artifact, it never writes back to a model.
@@ -98,7 +99,7 @@ never gated: a lens is a reading convenience, not an access boundary.
 > from these toy models and pinned in the platform's test suite.
 
 The toy IMS runs five operating processes and maps them to two toy
-references, one `map_profile` per reference:
+references, one map profile (`primmel::Map`) per reference:
 
 | IMS process | maps to | the rule it exercises |
 |---|---|---|
@@ -138,14 +139,14 @@ asserted).
 Summary: full 4 · minimal 1 · none 1, plus two **inherited** proposals
 (one per descendant of the mapped parent).
 
-Each `map_profile` also carries a `coverage` block of authored
+Each map profile also carries a `coverage` block of authored
 assertions, tripwires, not content: coverage is *computed*; the block
 only asserts what the calculus already proves, and the linter errors
 when the two disagree.
 
-## 16.4 N map_profiles validate independently
+## 16.4 N map profiles validate independently
 
-One implementation declaring several `map_profile`s needs no new
+One implementation declaring several map profiles needs no new
 validation machinery, independence is the calculus's semantics ●:
 
 - `computeCoverage` filters the mappings to **one** target namespace;
@@ -205,7 +206,7 @@ against *several* references at once.
 
 The platform renders all of this from a generated projection ●, the
 coverage-surface discipline of the coverage pages, applied to lenses:
-a build-side module discovers every `map_profile` pair over
+a build-side module discovers every map profile pair over
 `primmel-packages/`, computes each lens with the kernel (plus one
 filtered lens per `view_profile`, and the fold per implementation), and
 serializes a typed artifact; the page renders the artifact with no
@@ -248,7 +249,7 @@ them:
   (C23), the tripwire semantics of §16.3, checked per profile against
   its own reference;
 - an import is never expressed as a mapping, nor a mapping as an
-  import (C24), a `map_profile` namespace is not a `uses`;
+  import (C24), a map profile namespace is not a `uses`;
 - pairs carry a `description` at audit strictness (C25), the auditor's
   surface is authored, not optional;
 - a view never adds, removes, or edits the mappings of the model it
@@ -264,7 +265,7 @@ them:
   audible; roles are displayed, never gated.
 - The worked IMS is **fictional**, toy references, no ISO content ,
   and every number it produces is kernel-computed and test-pinned.
-- N `map_profile`s over one implementation validate independently; the
+- N map profiles over one implementation validate independently; the
   composition fold (shared / exclusive / uncovered / per-reference
   gaps) is a pure fold over their reports, "write once, comply twice"
   made visible, and "serves no declared standard" made findable.

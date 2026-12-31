@@ -65,8 +65,12 @@ Two laws govern the markers:
 - **Status markers** are written as the plain Unicode glyphs ● ◐ ○;
   the build renders them as badges automatically. To show a glyph as a
   literal (like this sentence does), wrap it in backticks: `○`.
-- **Fenced code blocks always carry a language**, `prl`, `yaml`,
-  `ocl`, or `text` for plain listings and ASCII diagrams.
+- **Fenced code blocks always carry a language**: `lml` for canonical
+  LML Primmel profile documents, `yaml`, `ocl`, or `text` for plain
+  listings, ASCII diagrams and legacy `.prl` migration excerpts. Do not
+  use a `prl` fence; `npm run check:examples` rejects it. Every `lml`
+  fence is checked for balance and for legacy syntax, and the canonical
+  example files under `examples/` are checked by the same gate.
 - **Diagrams** are hand-authored SVG in each volume's `diagrams/`
   directory, referenced relatively. Every diagram starts with a
   full-bleed background rect (`<rect width="100%" height="100%"
@@ -85,6 +89,7 @@ and push:
 npm run check         # astro check (types for components + scripts)
 npm run lint:md       # markdown lint over docs/
 npm run check:svg     # diagram background + palette contract
+npm run check:examples # canonical LML examples + docs code fences
 npm run build         # sync + Astro build (Pagefind, sitemap)
 npm run check:links   # zero broken internal refs over dist/
 ```

@@ -52,7 +52,7 @@ themselves on their own sites.
       <h3 class="volume-card__title">The Primmel Language</h3>
       <p class="volume-card__desc">The kernel and the surface: tier system, subject anatomy
         (IS/HAS/DOES), processes, mappings, data and values, packages, provenance, interop.</p>
-      <div class="volume-card__meta">17 chapters</div>
+      <div class="volume-card__meta">20 chapters</div>
     </div>
   </a>
 
@@ -228,7 +228,9 @@ Annexes are reference material, readable out of order.
 
 - **Status markers**, ● exists in the running system · ◐ partial ·
   ○ planned in v3.
-- **Syntax blocks** tagged `prl` are Primmel v3 syntax.
+- **Syntax blocks** tagged `lml` are canonical LML Primmel profile
+  documents (Volume I, chapters 19 and 20). Legacy `.prl` listings
+  appear only in migration prose, in `text` fences.
 - **Diagrams** are hand-authored SVG in each volume's `diagrams/`
   directory. Volume 0 extends the palette with teal for kernel/Tier-0
   constructs and gray for surface/Tier-1.

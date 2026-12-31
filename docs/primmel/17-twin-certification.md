@@ -50,8 +50,9 @@ carry (Volume 0, claims and falsifiability).
 declared in the Recommendation packages (the serve/twin-interface
 vocabulary of §14.4), and the projection layer is explicit
 (TODO.v2/16): the manufacturer's full twin is related to the governed
-register set by a *declared* mapping (the `map_profile` machinery of
-chapters 5 and 16), the coverage report proves the projection covers
+register set by a *declared* mapping (the map profile machinery of
+chapters 5 and 16; canonical LML `primmel::Map`), the coverage report
+proves the projection covers
 everything governed (C23, computed, never authored), and the
 product's served twin section is *derived* from the governed aspect
 set plus the mapping, never hand-authored, with a byte-clean drift
@@ -321,7 +322,7 @@ Shipped and gate-proven ●:
 **Landed ● (2026-07-28):**
 
 - **TCD-4, the surveillance monitor binding ●.** The fleet monitor
-  declaration (`primmel-packages/oiml-twin-cert/model/monitors.prl` ,
+  declaration (`primmel-packages/oiml-twin-cert/model/monitors.lml` ,
   triggers `every 1h` + `on signal certificate_registered` +
   `on change sample.test_context.op_state`, the `applicable` fidelity
   selector, the emit sinks, the escalation set) with the codec loop into

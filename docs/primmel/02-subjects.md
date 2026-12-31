@@ -197,29 +197,30 @@ rules, anatomy checks C6–C9, `TODO.roadmap/01`). The sketch below is
 normative for the concepts; small surface details (e.g. `extends` sits
 inside the block) follow the implementation.*
 
-```prl
-subject LoadCell {
-  is {
-    metadata   { name "Load cell" source "urn:oiml:pub:r:60-1:2021#clause-3.1.3" }
-    provenance { manufacturer ACME }
-    design_parameters {
-      e_max : mass by design   # origin: design-fixed
-    }
-    designed_conditions { reference ref-conds  rated rated-conds }
-    promises   { accuracy_class C6 over rated }
-    structure  { }
-    artifacts  { }
-  }
-  has {
-    attributes    { d_min : mass test_dependent }
-    dimensions    { accuracy_class ∈ {A,B,C,D} }
-    state         OperationalStates
-    characteristics { creep c_c = ΔOUT/Δt under constant load }
-    environmental_context { logged conditions }
-  }
-  does {
-    behavior measure { in force -> out indication }
-    behavior creep   { in force, time -> out indication }
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+instances Subjects {
+  instance "load_cell" primmel::Subject {
+    id = "/subject/load-cell"
+    name = "Load cell"
+    source = ["urn:oiml:pub:r:60-1:2021#clause-3.1.3"]
+    provenance = "manufacturer: ACME"
+    design_parameters = ["e_max : mass by design"]
+    designed_conditions = ["reference: ref-conds", "rated: rated-conds"]
+    promises = ["accuracy_class C6 over rated"]
+    attributes = ["d_min : mass test_dependent"]
+    dimensions = ["accuracy_class in {A,B,C,D}"]
+    state = "OperationalStates"
+    characteristics = ["creep c_c = deltaOUT/deltat under constant load"]
+    environmental_context = "logged conditions"
+    behaviors = ["measure: in force -> out indication", "creep: in force, time -> out indication"]
   }
 }
 ```

@@ -12,36 +12,55 @@ a body of content becomes a distributable, composable, versioned unit ,
 where a model begins and ends, how one model builds on another without
 copying it, how two editions coexist. The running system's answer is
 on disk: `primmel-packages/oiml-r60/` is the full R 60 Recommendation
-as `.prl` files, and it runs the application end to end (●).
+as canonical LML `.lml` files (legacy `.prl` migrates, chapter 19), and
+it runs the application end to end (●).
 
 ## 8.1 The manifest
 
 A package is a directory whose root carries `package.primmel`, the
 only required file; everything else is merged by convention. The
-manifest of the shipped R 60 package
-(`primmel-packages/oiml-r60/package.primmel`), verbatim:
+manifest is a canonical LML instance of `primmel::Package`,
+declared in the `primmel` profile model (chapter 19, section 19.5).
+The R 60 manifest in canonical LML:
 
-```prl
-package {
-  id oiml-r60
-  kind rec
-  title "OIML R 60:2021 — R 60 package"
-  version "2021"
-  editions { 2021 2017 2000 1996 }
-  baseUrn "urn:oiml:pub:r:60:2021"
-  uses { iso-iec-17000 iso-iec-17065 iso-iec-17025 iso-iec-17067 oiml-cs oiml-smart-core oiml-smart-module-specimen-governance }
-  requires { core subject-chain-entities party-entities workflow-entities evaluation-skeleton iso-iec-17000 ca-terminology-17000 iso-iec-17025 lab-requirements-17025 ca-terminology-17025 iso-iec-17065 cb-requirements-17065 ca-terminology-17065 iso-iec-17067 scheme-content-requirements-17067 ca-terminology-17067 oiml-cs cs-process-requirements cs-certificate-requirements sample-selection-rules eut-continuity-contract test-execution-entities }
-  supersedes { urn:oiml:pub:r:60:2017 }
-  validity { from 2021-01-01 }
-  status current
-  description "Metrological regulation for load cells — requirements, test procedures, and test report forms."
-  source { collection "sources/r060/collection.yml" parts { 1 2 3 } }
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+instance "oiml_r60" primmel::Package {
+  id = "oiml-r60"
+  kind = "rec"
+  title = "OIML R 60:2021, R 60 package"
+  version = "2021"
+  editions = ["2021", "2017", "2000", "1996"]
+  base_urn = "urn:oiml:pub:r:60:2021"
+  uses = [
+    "iso-iec-17000", "iso-iec-17065", "iso-iec-17025",
+    "iso-iec-17067", "oiml-cs", "oiml-smart-core",
+    "oiml-smart-module-specimen-governance"
+  ]
+  requires = [
+    "core", "subject-chain-entities", "party-entities",
+    "workflow-entities", "evaluation-skeleton"
+  ]
+  supersedes = ["urn:oiml:pub:r:60:2017"]
+  validity = { from = "2021-01-01" }
+  status = "current"
+  description = "Metrological regulation for load cells: requirements, test procedures, and test report forms."
+  source_collection = "sources/r060/collection.yml"
+  profile = ref:(Profiles.primmel)
 }
 ```
 
 The fields, each doing one job:
 
-- **id**, the package's name in the global id-space; all cross-package
+- **id / profile**, the package's name in the global id-space and a
+  reference to its `primmel::Profile` manifest; all cross-package
   references (`Namespace#ElementID`) key on it.
 - **kind**, the package's place in the layer stack: `core` (a shared
   layer), `module` (a parameterized skeleton family), `rec` (a
@@ -53,7 +72,7 @@ The fields, each doing one job:
   pinning (INV-8) records against.
 - **editions**, the document editions this package's lifecycle covers
   (§8.5).
-- **baseUrn**, the provenance root: clause URNs
+- **base_urn**, the provenance root: clause URNs
   (`urn:oiml:pub:r:60-1:2021#clause-5.2`) resolve against it (chapter 9).
 - **uses**, the composition declaration: the packages this package
   builds on, in merge order. §8.3 is its semantics.
@@ -65,9 +84,12 @@ The fields, each doing one job:
   document edition this package replaces, the window it is valid in,
   and where it stands (`current`, `preview`, `superseded`,
   `withdrawn`). §8.5 develops the lifecycle.
-- **source**, the authoritative document collection the package models,
-  down to its parts; the anchor for the text-coverage and
-  reconstruction audits (chapters 9, 11).
+- **source_collection**, the authoritative document collection the
+  package models; the anchor for the text-coverage and reconstruction
+  audits (chapters 9, 11).
+
+The canonical package, fragment and map file layout is specified in
+chapter 19, section 19.5.
 
 The v2 manifest's single-string `extends oiml-core` is retired, §8.3
 shows what replaced it and why.
@@ -90,14 +112,15 @@ oiml-r60/
   execution/               # forms, subforms, test-report skeleton (evidence views)
   evaluation/              # workflow, processes, state machines, gateways,
                            # certificate, selection (tertiary tier)
-  terminology.prl          # terms with vocab_ref into the registers
-  references.prl           # document references
-  value-types.prl          # the value-type register (SI units)
-  layers.prl               # GENERATED include list — layer files consumed
+  terminology.lml          # terms with vocab_ref into the registers
+  references.lml           # document references
+  value-types.lml          # the value-type register (SI units)
+  layers.lml               # GENERATED include list — layer files consumed
                            # verbatim (§8.3); do not edit
   payload/                 # codec exclusions shipped inside the package
                            # (pair_list blocks, formula engine variants, …)
-  sources-prd/             # .prd extracts + coverage/congruence payloads (ch. 9)
+  fragments/               # canonical LML fragment documents (legacy .prd, ch. 9)
+  maps/                    # canonical LML map documents (legacy .prm, ch. 5)
 ```
 
 Directory names are fixed; file names within them are free; the loader
@@ -137,8 +160,11 @@ v3 composition is **shipped** (●, smart e80b349 for the layers,
 424a46a for the v3-native recs, a549dab for the SSOT flip). The R 60
 manifest's composition line, verbatim:
 
-```prl
-uses { iso-iec-17000 iso-iec-17065 iso-iec-17025 iso-iec-17067 oiml-cs oiml-smart-core oiml-smart-module-specimen-governance }
+```lml
+uses = [
+  "iso-iec-17000", "iso-iec-17065", "iso-iec-17025", "iso-iec-17067",
+  "oiml-cs", "oiml-smart-core", "oiml-smart-module-specimen-governance"
+]
 ```
 
 Seven upstream packages, in merge order: the CASCO vocabulary, the
@@ -166,7 +192,7 @@ specimen-governance module. The semantics:
   won) to explicit, cited errors.
 - **The app build rides a generated include transport.** Post-SSOT-flip,
   a rec package ships composed copies of the layer files it overlays
-  and consumes the rest verbatim through `layers.prl` `include`
+  and consumes the rest verbatim through `layers.lml` `include`
   directives (generated, never edited); the YAML-side overlay files
   are themselves generated as the *minimal delta* over the layers-only
   composition, with the fixpoint `merge(layers, delta) ≡ package
@@ -291,11 +317,11 @@ smart cb5eab6, task 28):
 ## 8.6 Round-trip: Primmel-native ⇔ Primmel-YAML
 
 A package has two serializations with a **semantic round-trip** between
-them (●, implemented and tested): Primmel-native `.prl` (the
-authoring form) and Primmel-YAML (the runtime form, `data/r60/`).
-The contract:
+them (●, implemented and tested): canonical LML `.lml` (the authoring
+form; legacy `.prl` migrates through `primmel migrate`) and
+Primmel-YAML (the runtime form, `data/r60/`). The contract:
 
-- **YAML → native**: one `.prl` file per YAML file, per the §8.2
+- **YAML → native**: one `.lml` file per YAML file, per the §8.2
   convention; every YAML construct has a native counterpart.
 - **Native → YAML**: parse the package, emit the exact runtime shapes
   (snake_case keys, structure-map paths); output passes the JSON
@@ -316,47 +342,71 @@ truth in both directions*: authoring and runtime forms are projections
 of one semantics, so neither drifts from the other without the test
 kit failing.
 
-## 8.7 Grammar sketch *(shipped v3 syntax)*
+## 8.7 Canonical LML sketch
 
-```prl
-# ── a rec package manifest ─────────────────────────────────
-package {
-  id oiml-r60
-  kind rec
-  title "OIML R 60:2021 — Metrological regulation for load cells"
-  version "2021"
-  editions { 2021 2017 2000 1996 }
-  baseUrn "urn:oiml:pub:r:60:2021"
-  source { collection "sources/r060/collection.yml" parts { 1 2 3 } }
-  uses { iso-iec-17000 iso-iec-17065 iso-iec-17025 iso-iec-17067
-         oiml-cs oiml-smart-core oiml-smart-module-specimen-governance }
-  supersedes { urn:oiml:pub:r:60:2017 }
-  validity { from 2021-01-01 }
-  status current
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
 }
 
-# ── a module manifest ──────────────────────────────────────
-package {
-  id oiml-smart-module-emc-disturbances
-  kind module
-  uses { oiml-smart-core }
-  requires { oiml-smart-core }
-  provides { disturbance-test-skeletons disturbance-form-skeletons
-             disturbance-verdict-variants }
+// ── a rec package manifest ─────────────────────────────────
+instances Packages {
+  instance "oiml_r60" primmel::Package {
+    id = "oiml-r60"
+    kind = "rec"
+    title = "OIML R 60:2021, Metrological regulation for load cells"
+    version = "2021"
+    editions = ["2021", "2017", "2000", "1996"]
+    base_urn = "urn:oiml:pub:r:60:2021"
+    source_collection = "sources/r060/collection.yml"
+    uses = [
+      "iso-iec-17000", "iso-iec-17065", "iso-iec-17025", "iso-iec-17067",
+      "oiml-cs", "oiml-smart-core", "oiml-smart-module-specimen-governance"
+    ]
+    supersedes = ["urn:oiml:pub:r:60:2017"]
+    validity = { from = "2021-01-01" }
+    status = "current"
+  }
+
+  // ── a module manifest ──────────────────────────────────────
+  instance "oiml_smart_module_emc_disturbances" primmel::Package {
+    id = "oiml-smart-module-emc-disturbances"
+    kind = "module"
+    uses = ["oiml-smart-core"]
+    requires = ["oiml-smart-core"]
+    provides = ["disturbance-test-skeletons", "disturbance-form-skeletons", "disturbance-verdict-variants"]
+  }
 }
 
-# ── the consumer binds, never redefines ────────────────────
-# (layer-manifest form; the skeleton's ${slot} placeholders
-#  materialize at the target path — an `each:` slot binds a
-#  list and instantiates once per entry)
+// ── the consumer binds, never redefines ────────────────────
+// The skeleton's slot placeholders materialize at the target path;
+// a list binding instantiates once per entry.
+instances ModuleBindings {
+  instance "module_emc_disturbances" primmel::ModuleBinding {
+    module = "module-emc-disturbances"
+    forms = [
+      "test_id: /conf/disturbance-tests/esd",
+      "form_id: esd",
+      "requirement_clause: urn:oiml:pub:r:129-1:2020#clause-4.3.1"
+    ]
+  }
+}
+```
+
+The layer-manifest binding form stays YAML data (not a model language):
+
+```yaml
 uses:
   - module: module-emc-disturbances
     with:
-      forms:                          # an each: slot — one with-map,
-        - test_id: /conf/disturbance-tests/esd   # eight R 129 forms
+      forms:
+        - test_id: /conf/disturbance-tests/esd
           form_id: esd
           requirement_clause: urn:oiml:pub:r:129-1:2020#clause-4.3.1
-          # … severities, labels, enum values, verdict variant
 ```
 
 ## 8.8 Validation rules
@@ -414,4 +464,5 @@ uses:
   property-tested; the app runs from either serialization.
 
 *Next: [Chapter 9, Provenance](09-provenance.md): clause and fragment
-provenance, `.prd` extracts, and document reconstruction.*
+provenance, canonical fragment documents (`fragments/*.lml`), and
+document reconstruction.*

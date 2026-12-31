@@ -39,6 +39,7 @@ workflow refuses to publish when any gate is red:
 npm run check         # astro check (types for components + scripts)
 npm run lint:md       # markdown lint over docs/
 npm run check:svg     # diagram background + dark-mode palette contract
+npm run check:examples # canonical LML examples + docs code fences
 npm run build         # sync + Astro build (Pagefind search, sitemap)
 npm run check:links   # zero broken internal refs over dist/
 ```

@@ -226,49 +226,89 @@ structures built on them:
 
 ![The value layer](diagrams/data-and-values.svg)
 
-## 6.7 Grammar sketch *(illustrative v3 syntax)*
+## 6.7 Canonical LML sketch
 
-```prl
-# ── a registry: a place where records are kept ──────────────
-registry Manufacturer {
-  store   manufacturers
-  indexes [company]
-  fields {
-    id       : string            shall
-    company  : string            shall
-    address  : reference(Address) shall on_delete restrict
-    created  : datetime          shall
+The data constructs stay canonical LML: classes, enums, attributes and
+instances. Primmel-specific variables, tables and quantities are
+structured profile instances (`primmel::Variable`, `primmel::Table`,
+`primmel::QuantityValue`, chapter 19):
+
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+// LML-native data constructs stay canonical LML: classes, enums,
+// attributes and instances.
+models DataRegisters {
+  class Manufacturer {
+    attribute id, String
+    attribute company, String
+    attribute address, String
+    attribute created, String
+  }
+
+  class QuantityValue {
+    attribute value, Real
+    attribute unit, String
+    attribute uncertainty, Real
+    attribute tolerance, Real
+  }
+
+  class MpeTier {
+    attribute accuracy_class, String
+    attribute load_min, Real
+    attribute load_max, Real
+    attribute limit_factor, Real
+  }
+
+  enum Source {
+    value declared
+    value measured
+    value derived
+    value computed
+    value lookup
   }
 }
 
-# ── a data class: pure structure, embedded ──────────────────
-data_class QuantityValue {
-  value       : real
-  unit        : ref Unit
-  uncertainty : MeasurementUncertainty?   # GUM budget, measured side
-  tolerance   : real?                     # symmetric band, specified side
+instances Variables {
+  instance "e_l" primmel::Variable {
+    id = "e_l"
+    notation = "E_L"
+    unit = "v"
+    kind = "observable"
+    source = "derived"
+    body = "ocl{ (avg_indication - reference_indication) / conversion_factor_f }"
+    calculation = "e_l"
+  }
+
+  instance "mpe" primmel::Variable {
+    id = "mpe"
+    notation = "MPE"
+    unit = "v"
+    source = "lookup"
+    calculation = "mpe"
+  }
 }
 
-# ── measurement variables with source typing ────────────────
-variable e_l {
-  notation "E_L"   unit v   kind observable
-  source derived
-  derive { inputs [conversion_factor_f]
-           ocl{ (avg_indication - reference_indication) / conversion_factor_f } }
+instances Tables {
+  instance "mpe_tiers" primmel::Table {
+    id = "mpe_tiers"
+    columns = ["accuracy_class : string", "load_min : number unit v", "load_max : number unit v", "limit_factor : number"]
+    rows = ["C, 0, 500, 0.5", "C, 500, 2000, 1.0", "C, 2000, null, 1.5"]
+  }
 }
-variable mpe { notation "MPE"  unit v  source lookup  calculation mpe }
 
-# ── a table and its dimension-keyed profile ─────────────────
-table mpe_tiers {
-  columns { accuracy_class : string
-            load_min : number unit v
-            load_max : number unit v
-            limit_factor : number }
-  rows [ ["C", 0, 500, 0.5], ["C", 500, 2000, 1.0], ["C", 2000, null, 1.5] ]
-}
-profile mpe_tiers {
-  dimension accuracy_class   unit v
-  binding { C: tiers(mpe_tiers, "C") }
+instances QuantityValues {
+  instance "reference_mass" primmel::QuantityValue {
+    value = "10"
+    unit = "kg"
+    tolerance = "0.1"
+  }
 }
 ```
 

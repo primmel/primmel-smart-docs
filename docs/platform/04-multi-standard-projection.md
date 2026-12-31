@@ -16,8 +16,9 @@ implementation is one; the audits are several. How do you keep both
 truths without forking the model or merging the claims?
 
 The platform's answer is **projection**: the implementation model
-carries a map profile per reference standard (`map_profile oiml-r60`,
-`map_profile oiml-twin-cert`, …, the C21 alias discipline: local alias
+carries a map profile per reference standard (`primmel::Map` instances
+`oiml-r60`, `oiml-twin-cert`, …, formerly `map_profile`; the C21 alias
+discipline: local alias
 declarations of the reference elements, never content-merged), and the
 **auditor lens** is a computed VIEW over the implementation restricted
 to one standard's governed set.
@@ -48,7 +49,7 @@ to one standard's governed set.
 ## 3. Where it shows up in the running system
 
 - The product packages (`acme-lc500`, `acme-cgm-200`, …) carry one
-  map per standard (`r60-map.prl`, `twin-cert-map.prl`).
+  map per standard (`r60-map.lml`, `twin-cert-map.lml`).
 - The view-lenses codegen projects the auditor lenses into the app's
   generated data (`browser/src/data/generated/view-lenses.ts`).
 - The oiml-integrated-ref package demonstrates an integrated reference

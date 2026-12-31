@@ -13,6 +13,10 @@ W1–W8 complete as of 2026-07-18), both in the `oimlsmart/smart`
 repository. This page is the status map; when a marker here and the
 running system disagree, the running system is right, fix this page.
 
+Legacy `.prl`, `.prd` and `.prm` names in the delivery record below
+predate the canonical LML migration (Volume I, chapter 19); the
+canonical artifact forms are `.lml`, `fragments/*.lml` and `maps/*.lml`.
+
 ---
 
 ## 1. How to read the markers
@@ -107,6 +111,7 @@ the register as the §15.8 validity source).
 | Concept | State today | The gap |
 |---|---|---|
 | **BIML registration** | record builder + idempotent register action + public register | true OIML-CS API integration (export feed) |
+| **Canonical LML interchange** | Volume I chapters 19–20, the canonical LML example corpus (`examples/`, gated by `npm run check:examples`), and editor-side canonical LML/profile language services (`primmel/editor#97`) | kernel PARG/parser/serializer migration to canonical LML and the published `primmel` profile model package (`primmel/primmel-ts#324`–`#327`); Selagraph embedding and evaluator adapter (`selagraph/selagraph-rs#161`–`#165`) |
 
 Former partials, closed since (the markers flipped when the gates went
 green): **promises** (envelope-shaped claims on characteristics and
@@ -390,6 +395,7 @@ test-side, never process-side):
 | Phase-9/9.5 SSOT-correspondence program | ● | tasks 56–61 + 9.5-a/b/c (2026-07-26), electronic behaviors + R37, INV registry + R38, test sequences + R39, lifecycle machines + R42, capability parameters, R40/R41, driver `PROPOSAL.R60-SSOT-Phase9(.5)` → Response 3/4 |
 | The gap-close program (architecture-gaps-2026-07) | ● | 2026-07-27/28, the construct quartet both legs (invariant C90/C91, test_sequence C92/C93, formulas_used C94, via cascades C95 + R44), D8 EvaluationReport honest close, G18 practice flows → real forms, B1/B2 twin freshness + fault leg, E13 nested text addressing, E14 PD-05 Ed-6 recodes, E15 INV-8 TestReport pin, C4 R 91 honest coverage (65.0%), smart `v3.1.0` (`3170207`), kernel `bb1e13b` (C1–C96) |
 | The digital-twin stack + the instrument library (TODO.v2) | ● | 2026-07-28/29, the explicit full-twin → projection mapping (the served surface ≡ the governed set; the derivation generator + drift guard), the view/lens runtime (VL-1..6), the four-instrument sim library + product packages (LC-500, CGM-200, RS-180, MD-350), the analogue-passive pairing, /world auth, R 144 complete (98.6%/100% gated), R 91-3/-4 complete (79.1%, curation mode retired), R 129 first landing (30.9%), the kernel hygiene batch (model-diff texts, program-tree validate, escalation closure, unmappedAliases), the tooling pair (worktree-e2e, the structural flake quarantine with the fourth member captured), smart `v3.2.0`, kernel pins 26 |
+| Canonical LML profile interchange | ◐ | Volume I chapters 19–20, canonical LML example corpus (`examples/`, `npm run check:examples`), editor-side canonical LML/profile language services (`primmel/editor#97`); kernel canonical LML migration pending (`primmel/primmel-ts#324`–`#327`), Selagraph embedding and adapter pending (`selagraph/selagraph-rs#161`–`#165`) |
 
 ## 6. Summary
 

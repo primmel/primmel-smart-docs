@@ -1,0 +1,713 @@
+lml "1.0"
+
+// The canonical LML profile model for the primmel: namespace
+// (URI urn:primmel:vocab:). Every Primmel-greater construct is a
+// standard LML class, enum, or data type; a Primmel document is a set
+// of instances of these classes. LML core grammar is not extended.
+models primmel {
+  class Profile {
+    definition "The profile manifest: identity, namespace, evaluator, constructs."
+
+    attribute name, String
+    attribute version, String
+    attribute namespace, String
+    attribute uri, String
+    attribute evaluator, String
+
+    attribute constructs {
+      type String
+      cardinality 0..*
+    }
+  }
+
+  class Capability {
+    definition "A capability declaration a consumer negotiates against."
+
+    attribute name, String
+    attribute version, String
+    attribute constructs {
+      type String
+      cardinality 0..*
+    }
+    attribute evaluator, String
+    attribute semantics_provider, String
+  }
+
+  class Package {
+    definition "The package manifest instance: identity, lifecycle and composition."
+
+    attribute id, String
+    attribute kind, PackageKind
+    attribute title, String
+    attribute version, String
+
+    attribute editions {
+      type String
+      cardinality 0..*
+    }
+    attribute base_urn, String
+
+    attribute uses {
+      type String
+      cardinality 0..*
+    }
+    attribute requires {
+      type String
+      cardinality 0..*
+    }
+    attribute provides {
+      type String
+      cardinality 0..*
+    }
+    attribute supersedes {
+      type String
+      cardinality 0..*
+    }
+    attribute validity {
+      type Validity
+      cardinality 0..1
+    }
+    attribute status, PackageStatus
+    attribute description, String
+    attribute source_collection, String
+    attribute default_spelling {
+      type String
+      cardinality 0..1
+    }
+    attribute profile {
+      type Profile
+      cardinality 0..1
+    }
+  }
+
+  class Validity {
+    attribute from, String
+    attribute to, String
+  }
+
+  enum PackageKind {
+    value rec
+    value module
+    value core
+    value product_reference
+    value certification_program
+  }
+
+  enum PackageStatus {
+    value current
+    value preview
+    value superseded
+    value withdrawn
+  }
+
+  enum Modality {
+    value shall
+    value should
+    value may
+  }
+
+  enum Stereotype {
+    value inv
+    value derive
+    value def
+    value init
+  }
+
+  class Subject {
+    definition "The primary-tier subject and its IS/HAS/DOES anatomy."
+
+    attribute id, String
+    attribute name, String
+    attribute extends, String
+    attribute is, String
+    attribute has, String
+    attribute does, String
+    attribute provenance, String
+    attribute design_parameters {
+      type String
+      cardinality 0..*
+    }
+    attribute designed_conditions {
+      type String
+      cardinality 0..*
+    }
+    attribute promises {
+      type String
+      cardinality 0..*
+    }
+    attribute attributes {
+      type String
+      cardinality 0..*
+    }
+    attribute dimensions {
+      type String
+      cardinality 0..*
+    }
+    attribute state, String
+    attribute characteristics {
+      type String
+      cardinality 0..*
+    }
+    attribute environmental_context, String
+    attribute behaviors {
+      type String
+      cardinality 0..*
+    }
+    attribute source {
+      type String
+      cardinality 0..*
+    }
+  }
+
+  class AttributeDefinition {
+    definition "An attribute or datum declared once on a subject."
+
+    attribute id, String
+    attribute name, String
+    attribute data_type, String
+    attribute unit, String
+    attribute kind, String
+    attribute irdi, String
+    attribute origin, String
+    attribute definition, String
+  }
+
+  class Requirement {
+    definition "A secondary-tier constraint anchored to subject aspect paths."
+
+    attribute id, String
+    attribute name, String
+    attribute statement, String
+    attribute modality, Modality
+
+    attribute binds_to {
+      type String
+      cardinality 0..*
+    }
+    attribute limit {
+      type Limit
+      cardinality 0..1
+    }
+    attribute refs {
+      type Ref
+      cardinality 0..*
+    }
+    attribute provenance {
+      type String
+      cardinality 0..*
+    }
+    attribute source {
+      type String
+      cardinality 0..*
+    }
+  }
+
+  class Limit {
+    definition "A requirement limit: bound expression plus its declared inputs."
+
+    attribute expression {
+      type Expression
+      cardinality 0..1
+    }
+    attribute uses {
+      type String
+      cardinality 0..*
+    }
+  }
+
+  class Expression {
+    definition "A structured rule statement: context, stereotype, inputs, body, output."
+
+    attribute id, String
+    attribute context, String
+    attribute stereotype, Stereotype
+    attribute signature, String
+    attribute body, String
+
+    attribute inputs {
+      type InputBinding
+      cardinality 0..*
+    }
+    attribute output {
+      type Output
+      cardinality 0..1
+    }
+    attribute violation, String
+    attribute source {
+      type String
+      cardinality 0..*
+    }
+  }
+
+  class Formula < Expression {
+    definition "A derive statement: a typed value computed from bound inputs."
+
+    attribute display, String
+  }
+
+  class Constraint < Expression {
+    definition "An inv statement: a Boolean that must hold."
+
+    attribute violation, String
+  }
+
+  class ExpressionNode {
+    definition "A node of the structured expression AST; source_text preserves the span."
+
+    attribute kind, ExpressionNodeKind
+    attribute operator, String
+    attribute name, String
+    attribute value, String
+    attribute source_text, String
+    attribute left {
+      type ExpressionNode
+      cardinality 0..1
+    }
+    attribute right {
+      type ExpressionNode
+      cardinality 0..1
+    }
+    attribute args {
+      type ExpressionNode
+      cardinality 0..*
+    }
+  }
+
+  enum ExpressionNodeKind {
+    value literal
+    value identifier
+    value navigation
+    value binary_op
+    value unary_op
+    value call
+    value collection
+    value conditional
+  }
+
+  class InputBinding {
+    attribute name, String
+    attribute binding, String
+    attribute from, String
+  }
+
+  class Output {
+    attribute symbol, String
+    attribute unit, String
+    attribute quantity_kind, String
+  }
+
+  class QuantityValue {
+    attribute value, String
+    attribute unit, String
+    attribute uncertainty, String
+    attribute tolerance, String
+    attribute kind, String
+  }
+
+  class Symbol {
+    definition "A named value in the symbol registry."
+
+    attribute id, String
+    attribute kind, String
+    attribute unit, String
+    attribute quantity_kind, String
+  }
+
+  class Calculation {
+    definition "A calculation binding a formula to a computation."
+
+    attribute id, String
+    attribute expression {
+      type Expression
+      cardinality 0..1
+    }
+    attribute inputs {
+      type InputBinding
+      cardinality 0..*
+    }
+  }
+
+  class Term {
+    definition "A terminology entry."
+
+    attribute id, String
+    attribute designation, String
+    attribute definition, String
+    attribute source {
+      type String
+      cardinality 0..*
+    }
+  }
+
+  class TestRun {
+    definition "An execution of a conformance test against a sample."
+
+    attribute id, String
+    attribute test, String
+    attribute subject, String
+    attribute outcome, String
+  }
+
+  class Ref {
+    definition "One typed triple: predicate, target address, optional note."
+
+    attribute predicate, String
+    attribute target, String
+    attribute note, String
+  }
+
+  class Document {
+    attribute id, String
+    attribute urn, String
+    attribute extract_of, String
+
+    attribute fragments {
+      type Fragment
+      cardinality 0..*
+    }
+  }
+
+  class Fragment {
+    attribute id, String
+    attribute document, String
+    attribute kind, String
+    attribute normative, Boolean
+    attribute title, String
+
+    attribute sentences {
+      type Sentence
+      cardinality 0..*
+    }
+  }
+
+  class Sentence {
+    attribute id, String
+    attribute text, String
+  }
+
+  class Map {
+    attribute id, String
+    attribute kind, String
+
+    attribute pairs {
+      type MapPair
+      cardinality 0..*
+    }
+  }
+
+  class MapPair {
+    attribute from, String
+    attribute to, String
+    attribute description, String
+    attribute justification, String
+    attribute coverage, String
+  }
+
+  class Text {
+    definition "Localized prose: one target field and its spelling sets."
+
+    attribute target, String
+
+    attribute spellings {
+      type Spelling
+      cardinality 0..*
+    }
+  }
+
+  class Spelling {
+    attribute code, String
+    attribute value, String
+    attribute via, String
+  }
+
+  class Process {
+    attribute id, String
+    attribute name, String
+    attribute signature, String
+    attribute state, String
+    attribute executor, String
+    attribute preconditions {
+      type String
+      cardinality 0..*
+    }
+    attribute activity_kind {
+      type String
+      cardinality 0..*
+    }
+    attribute registers {
+      type String
+      cardinality 0..*
+    }
+    attribute flow {
+      type String
+      cardinality 0..*
+    }
+    attribute segregation {
+      type String
+      cardinality 0..*
+    }
+    attribute source {
+      type String
+      cardinality 0..*
+    }
+  }
+
+  class Form {
+    attribute id, String
+    attribute name, String
+    attribute fields, String
+  }
+
+  class Verdict {
+    attribute id, String
+    attribute requirement, String
+    attribute outcome, String
+    attribute expression, String
+  }
+
+  class EvidenceRecord {
+    attribute id, String
+    attribute registry, String
+    attribute subject, String
+    attribute value, String
+  }
+
+  class Passport {
+    attribute id, String
+    attribute identifier, String
+    attribute public {
+      type String
+      cardinality 0..*
+    }
+    attribute authority {
+      type String
+      cardinality 0..*
+    }
+  }
+
+  class Endpoint {
+    attribute id, String
+    attribute profile, String
+    attribute operations {
+      type Operation
+      cardinality 0..*
+    }
+    attribute access_public {
+      type String
+      cardinality 0..*
+    }
+    attribute access_registered {
+      type String
+      cardinality 0..*
+    }
+    attribute access_authority {
+      type String
+      cardinality 0..*
+    }
+  }
+
+  class ServeBinding {
+    attribute aspect, String
+    attribute operation, String
+    attribute fresh_within, String
+  }
+
+  class Monitor {
+    attribute id, String
+    attribute target, String
+    attribute triggers {
+      type String
+      cardinality 0..*
+    }
+    attribute evaluate {
+      type String
+      cardinality 0..*
+    }
+    attribute emit {
+      type String
+      cardinality 0..*
+    }
+    attribute escalate {
+      type String
+      cardinality 0..*
+    }
+  }
+
+  class Check {
+    attribute id, String
+    attribute schema, String
+    attribute link, String
+    attribute invariants {
+      type String
+      cardinality 0..*
+    }
+    attribute coverage {
+      type String
+      cardinality 0..*
+    }
+    attribute text_coverage, String
+  }
+
+  class AllowlistEntry {
+    attribute rule, String
+    attribute match, String
+    attribute reason, String
+    attribute audit_ref, String
+  }
+
+  class Projection {
+    attribute id, String
+    attribute of, String
+    attribute carry {
+      type String
+      cardinality 0..*
+    }
+    attribute drop {
+      type String
+      cardinality 0..*
+    }
+    attribute vocabulary, String
+    attribute gate, String
+    attribute note, String
+  }
+
+  class Instance {
+    definition "A definition instance (Sample, Model) bound to a subject."
+
+    attribute id, String
+    attribute of, String
+    attribute attributes {
+      type String
+      cardinality 0..*
+    }
+  }
+
+  class Variable {
+    definition "A measured, declared, derived, computed or lookup variable."
+
+    attribute id, String
+    attribute notation, String
+    attribute unit, String
+    attribute kind, String
+    attribute source, String
+    attribute body, String
+    attribute calculation, String
+  }
+
+  class Table {
+    definition "A lookup table: columns and rows as data."
+
+    attribute id, String
+    attribute columns {
+      type String
+      cardinality 0..*
+    }
+    attribute rows {
+      type String
+      cardinality 0..*
+    }
+  }
+
+  class Reconstruction {
+    attribute document, String
+    attribute of, String
+    attribute order, String
+
+    attribute checks {
+      type String
+      cardinality 0..*
+    }
+  }
+
+  class Diff {
+    attribute from, String
+    attribute to, String
+
+    attribute added {
+      type String
+      cardinality 0..*
+    }
+    attribute removed {
+      type String
+      cardinality 0..*
+    }
+    attribute changed {
+      type String
+      cardinality 0..*
+    }
+    attribute moved {
+      type String
+      cardinality 0..*
+    }
+    attribute clause_drift {
+      type String
+      cardinality 0..*
+    }
+    attribute mappings {
+      type String
+      cardinality 0..*
+    }
+  }
+
+  class Edition {
+    attribute id, String
+    attribute of, String
+    attribute pin, String
+    attribute diff, String
+    attribute supersedes {
+      type String
+      cardinality 0..*
+    }
+    attribute validity_from, String
+  }
+
+  class Operation {
+    attribute id, String
+    attribute kind, String
+    attribute serves, String
+    attribute does, String
+  }
+
+  class Component {
+    attribute id, String
+    attribute product, String
+    attribute endpoint, String
+    attribute serial, String
+    attribute certificate, String
+  }
+
+  class Composition {
+    attribute id, String
+    attribute revision, String
+
+    attribute components {
+      type Component
+      cardinality 0..*
+    }
+    attribute decomposition {
+      type String
+      cardinality 0..*
+    }
+  }
+
+  class ModuleBinding {
+    attribute id, String
+    attribute module, String
+    attribute forms {
+      type String
+      cardinality 0..*
+    }
+  }
+
+  class DiscrepancyRecord {
+    attribute id, String
+    attribute status, String
+    attribute summary, String
+    attribute sources {
+      type String
+      cardinality 0..*
+    }
+    attribute resolution, String
+    attribute rationale, String
+  }
+}

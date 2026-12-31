@@ -259,7 +259,7 @@ git clone … && npm install && npm start
 boots a simulated load cell with its console, both GraphQL channels
 (with playgrounds), and the bench at `http://localhost:5290/`, **no
 SMART checkout, no Primmel knowledge required**. The CLI (`sim-lc500
-[--package <pkg.prl>] [--port 5290] [--scenario good-cell] [--console]
+[--package <pkg.lml>] [--port 5290] [--scenario good-cell] [--console]
 [--seed 42]`) loads the baked contract by default; `--package`
 re-parses the live package (the development posture). Either way, boot
 runs schema generation + the law-2 conformance check and exits on any

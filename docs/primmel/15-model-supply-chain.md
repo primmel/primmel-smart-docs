@@ -189,27 +189,64 @@ three batch records, referenced from the fact stream). One command:
 volume's [chapter 12](https://www.oimlsmart.org/docs/oiml-rec/12-modelling-your-product),
 on the OIML SMART site.
 
-## 15.8 Grammar sketch *(illustrative v3 syntax)*
+## 15.8 Canonical LML sketch
 
-```prl
-package acme-lc500 {
-  kind product_reference
-  uses [oiml-core]
+```lml
+lml "1.0"
+require "primmel/1.0"
 
-  subject LC500 extends LoadCellModel { … }
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
 
-  map_profile to_r60 {
-    mapping { from e_max        to R60#attr_e_max
-              justification "same quantity, same clause definition" }
-    mapping { from creep        to R60#behavior_creep }
-    mapping { from mpe_within   to R60#/req/metrological/mpe
-              description "class-limited error promise answers the MPE requirement" }
+instances Packages {
+  instance "acme_lc500" primmel::Package {
+    id = "acme-lc500"
+    kind = "product_reference"
+    uses = ["oiml-core"]
+  }
+}
+
+instances Subjects {
+  instance "lc500" primmel::Subject {
+    id = "LC500"
+    extends = "LoadCellModel"
+  }
+}
+
+instances Maps {
+  instance "to_r60" primmel::Map {
+    id = "to_r60"
+    pairs = [ref:(MapPairs.e_max), ref:(MapPairs.creep), ref:(MapPairs.mpe_within)]
+  }
+}
+
+instances MapPairs {
+  instance "e_max" primmel::MapPair {
+    from = "e_max"
+    to = "R60#attr_e_max"
+    justification = "same quantity, same clause definition"
   }
 
-  passport lc500_passport {
-    identifier upi:acme:lc500
-    public   { identity, composition, promises_as_verified }
-    authority { live_compliance_status }
+  instance "creep" primmel::MapPair {
+    from = "creep"
+    to = "R60#behavior_creep"
+  }
+
+  instance "mpe_within" primmel::MapPair {
+    from = "mpe_within"
+    to = "R60#/req/metrological/mpe"
+    description = "class-limited error promise answers the MPE requirement"
+  }
+}
+
+instances Passports {
+  instance "lc500_passport" primmel::Passport {
+    id = "lc500_passport"
+    identifier = "upi:acme:lc500"
+    public = ["identity", "composition", "promises_as_verified"]
+    authority = ["live_compliance_status"]
   }
 }
 ```

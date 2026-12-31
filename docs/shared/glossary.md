@@ -67,6 +67,16 @@ settings, as-found/actual values; *defined* once in
 steps → OUT parameters; state may change); the archetype is the
 measurement process (measurand → transduction → indication). ●
 
+**canonical LML**, the interchange syntax for language profiles: LML
+core grammar unchanged, plus a versioned profile model in a reserved
+namespace. Primmel is a canonical LML profile (`primmel`, URI
+`urn:primmel:vocab:`, version 1.0, evaluator
+`urn:primmel:evaluator:ocl`); a document declares the namespace and
+`require "primmel/1.0"`; foreign profiles such as Selagraph's `selm`
+are preserved losslessly. ◐ (Volume I, chapters 19–20; profile model
+package examples and docs landed; kernel migration tracked in
+primmel-ts#324–#327)
+
 **capability**, (subject) a mixin declaring what an instrument can do
 (`extends` / `requires`); (organization) an abstract test ability a
 laboratory declares, consumed by capability-based lab selection. ●
@@ -197,6 +207,14 @@ graph into a record: the authored form is an evidence schema (bound
 fields prefill and write through; unbound fields are the raw evidence
 slots); the FormInstance is the *evidence*. ●
 
+**foreign profile**, a canonical LML profile a processor does not own
+(for example `selm`, URI `https://www.selagraph.org/ns/selm#`, the
+Selagraph profile). A processor parses it, preserves its data
+byte-semantically through format and dump, and delegates its semantics
+to the declared evaluator through an adapter or refuses with the
+structured `E-PROFILE-FOREIGN-SEMANTICS` diagnostic, never silently
+reinterpreting it. ◐
+
 **freshness**, the validity window declared on a *serve binding*
 (`fresh_within`): how old a served value may be before it stops meaning
 anything; a stale value degrades the *verdict* to `indeterminate` ,
@@ -292,8 +310,9 @@ monitor, passport, supply chain, pilot)
 
 **mapping**, the typed compliance relation between models: A ⇒ B
 (fulfilling A fulfils B), carrying description + justification; neither
-equivalence nor refinement; serialized in-model (`map_profile`) or
-standalone (`.prm`). ● (v2 serialization)
+equivalence nor refinement; serialized in-model as a `primmel::Map`
+instance (formerly `map_profile`) or standalone as a canonical LML map
+document in `maps/*.lml` (legacy `.prm` JSON). ● (v2 serialization)
 
 **measurement variable**, a typed value with source typing (declared /
 measured / derived / computed / lookup); derivations are OCL `derive`,
@@ -347,8 +366,10 @@ processes; tests gate on state via *preconditions*. Distinct from the
 lifecycle state of process artifacts (application, report, certificate).
 ● (task 07, the kernel construct; the simulated bench exercises it)
 
-**package**, the unit of model authoring and distribution: a manifest
-plus modules composed by *uses*; on disk, `.prl` files. ●
+**package**, the unit of model authoring and distribution: a canonical
+LML `primmel::Package` manifest (`package.primmel`) plus modules
+composed by *uses*; on disk, canonical LML `.lml` files (legacy `.prl`
+migrates, chapter 19). ●
 
 **precondition**, a run-validity rule on a *conformance test* (state,
 environmental context, reference-material constraint), evaluated before
@@ -364,6 +385,22 @@ sub-processes, bottoming out in atomic steps (a register write, a
 stimulus application, a wait). Formally: a reified transition
 `ρ(t) ∈ O` (Closure Rule 3).
 Canonical definition: [Volume 0 ch 3 §3.6](../foundation/03-eight-terms-and-closure-rules.md). ●
+
+**profile capability**, a `primmel::Capability` instance declaring the
+constructs an evaluator or provider supports, negotiated against the
+profile manifest; an unsupported construct is preserved as data and
+reported with a structured diagnostic, never executed or dropped. ◐
+
+**profile manifest**, a canonical LML instance of `primmel::Profile`
+carrying `name`, `version`, `namespace`, `uri`, `evaluator` and
+`constructs`; documents declare the profile namespace and
+`require "primmel/1.0"`. ◐
+
+**primmel profile**, the versioned canonical LML profile model for the
+Primmel-greater constructs (subjects, requirements, limits, formulas,
+constraints, processes, forms, verdicts, evidence, passports, maps) in
+namespace `primmel`, URI `urn:primmel:vocab:`. Primmel remains the
+authority for its executable semantics (`urn:primmel:evaluator:ocl`). ◐
 
 **product reference model**, the manufacturer's model of their product
 (the full IS / HAS / DOES anatomy), every aspect *mapped* to the
@@ -385,7 +422,8 @@ promises-as-verified. ● (task 08, envelope-shaped claims with
 
 **provenance (clause / fragment)**, the pedigree of an element: clause
 level (`source: { doc, clause }` URNs, ●) and fragment level (binding to
-addressable fragments of a `.prd` extract, ●), the latter enabling
+addressable fragments of a canonical LML fragment document in
+`fragments/*.lml`; legacy `.prd` extract, ●), the latter enabling
 document reconstruction with a congruence check (●, gated per build).
 
 **provision**, a statement of a standard carrying *modality* and a
@@ -478,7 +516,7 @@ the definition/instance ladder of the measuring-instrument subject. ●
 **supplement**, a typed informative attachment to a *provision* (note /
 example / figure / commentary), each element marked normative or
 informative, per the IEC-ISO ProvisionSupplement taxonomy. ● (the
-notes registries + the `.prd` fragments' normativity marks)
+notes registries + the fragment documents' normativity marks)
 
 **tertiary tier**, the *tier* of execution and judgment over secondary
 × primary instances: runs and *evidence*, *verdicts*, evaluations,

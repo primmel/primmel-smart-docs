@@ -9,9 +9,11 @@
 
 ## What it is
 
-Primmel Studio is the editing and review environment for `.prl`
+Primmel Studio is the editing and review environment for Primmel
 packages, the full port of the Paneron MMEL Editor/Viewer/Mapper
-lineage onto the Primmel v3 kernel. The platform chapters are about
+lineage onto the Primmel v3 kernel. Canonical LML profile documents
+(`.lml`, chapter 19) are the authoring form; legacy `.prl` input
+migrates during the migration window. The platform chapters are about
 EXECUTING models; the Studio is about AUTHORING them: the canvas,
 the inspectors, the mapper, the diff, the simulation.
 
@@ -45,7 +47,8 @@ every step.
 | model workspace | canvas drag/connect with the discipline, the palette, per-type inspectors, subprocess pages, comments, measurements, the process simulation (ephemeral) |
 | mapping | REF⇄IMP pairs over the v3 MapProfile, the KERNEL coverage overlay with the C23 conflict marker, the multi-reference lens with the seed review list, document mapping with clause URNs, automap with provenance |
 | review | the model-diff view with facet before/after, the save panel (review-before-commit, download or write-to-file with `.bak`) |
-| migration | the legacy .mmel import, PAS2060/ISO 27001 convert natively with the honest report |
+| migration | the legacy .mmel import, PAS2060/ISO 27001 convert natively with the honest report; legacy `.prl` migration hints to canonical LML (editor issue #97) |
+| canonical LML language services | `.lml` highlighting, `primmel::` profile completion, profile-aware diagnostics, reference navigation, canonical formatting that preserves foreign-profile data (`primmel::Map`, `primmel::Requirement`, `primmel::Formula`, `primmel::Ref`, …), and profile manifest validation; the kernel canonical LML parser API is the pinned dependency (see the editor README/CLAUDE.md note) |
 
 ## The proof
 
@@ -65,5 +68,8 @@ preview).
 
 - The Studio chapter in the architecture site:
   [`oimlsmart/smart` docs/architecture/21-primmel-studio.md](https://github.com/oimlsmart/smart/blob/main/docs/architecture/21-primmel-studio.md).
+- Volume I, [chapter 19](../primmel/19-canonical-lml.md) for the
+  canonical LML profile contract, and [chapter 20](../primmel/20-selagraph-interop.md)
+  for the Selagraph interchange boundary.
 - The repo's own `README.md` (the feature map) and `CLAUDE.md` (the
   laws + the gotchas).

@@ -1,0 +1,24 @@
+// Legacy .prl surface (migration input only). Primmel accepts this form
+// during the owner-approved migration window, emits canonical LML, and
+// reports the canonical profile class for each construct.
+subject LoadCell {
+  is {
+    metadata { name "Load cell" source "urn:oiml:pub:r:60-1:2021#clause-3.1.3" }
+    design_parameters { e_max : mass by design }
+  }
+  has { attributes { d_min : mass test_dependent } }
+}
+
+requirement /req/metrological/measuring-range-max {
+  binds_to [sample.test_context.d_max, model.parameters.e_max]
+  limit {
+    expression ocl{ sample.test_context.d_max <= model.parameters.e_max }
+    uses      [sample.test_context.d_max, model.parameters.e_max]
+  }
+}
+
+map_profile StdS {
+  mapping {
+    OpA -> StdS#Process5
+  }
+}

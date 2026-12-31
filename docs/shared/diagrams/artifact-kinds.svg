@@ -9,7 +9,7 @@
     </marker>
   </defs>
 
-  <text x="60" y="34" font-size="18" font-weight="700" fill="#0f172a">The four artifact kinds — .prl · .prd · .prm · .pws</text>
+  <text x="60" y="34" font-size="18" font-weight="700" fill="#0f172a">The four artifact kinds — .lml · fragment · map · .pws</text>
   <text x="60" y="54" font-size="12.5" fill="#475569">Who produces what, who reads what: the artifact contract between publisher, implementer, operator and auditor.</text>
 
   <!-- Actor lanes -->
@@ -36,7 +36,7 @@
   <!-- Artifact cards -->
   <rect x="250" y="180" width="140" height="110" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
   <rect x="250" y="180" width="140" height="26" rx="12" fill="#4f46e5"/>
-  <text x="320" y="197" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">.prl — model</text>
+  <text x="320" y="197" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">.lml — model</text>
   <g font-size="9.5" fill="#3730a3">
     <text x="260" y="222">a model — the core</text>
     <text x="260" y="234">artifact; plain text, UTF-8</text>
@@ -47,7 +47,7 @@
 
   <rect x="410" y="180" width="140" height="110" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
   <rect x="410" y="180" width="140" height="26" rx="12" fill="#475569"/>
-  <text x="480" y="197" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">.prd — extract</text>
+  <text x="480" y="197" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">fragment — extract</text>
   <g font-size="9.5" fill="#334155">
     <text x="420" y="222">clause-level extracts of</text>
     <text x="420" y="234">the source standard —</text>
@@ -57,10 +57,10 @@
 
   <rect x="570" y="180" width="140" height="110" rx="12" fill="#faf5ff" stroke="#9333ea" stroke-width="1.8"/>
   <rect x="570" y="180" width="140" height="26" rx="12" fill="#9333ea"/>
-  <text x="640" y="197" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">.prm — map</text>
+  <text x="640" y="197" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">map — map</text>
   <g font-size="9.5" fill="#6b21a8">
-    <text x="580" y="222">JSON: mapSet per target</text>
-    <text x="580" y="234">model namespace; pairs</text>
+    <text x="580" y="222">canonical LML: primmel::Map</text>
+    <text x="580" y="234">per target model; pairs</text>
     <text x="580" y="246">from → to carrying</text>
     <text x="580" y="258">description + justification</text>
   </g>
@@ -101,6 +101,6 @@
 
   <!-- bottom bar -->
   <rect x="60" y="524" width="780" height="56" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="80" y="547" font-size="11.5" font-weight="600" fill="#0f172a">Four artifact kinds, four hands: the publisher authors .prl + .prd, the implementer answers .prl + .prm,</text>
-  <text x="80" y="565" font-size="11" fill="#475569">the operator's run produces the .pws workspace, and the auditor walks the .prm to the .pws — claim to evidence.</text>
+  <text x="80" y="547" font-size="11.5" font-weight="600" fill="#0f172a">Four artifact kinds, four hands: the publisher authors .lml + fragments, the implementer answers .lml + maps,</text>
+  <text x="80" y="565" font-size="11" fill="#475569">the operator's run produces the .pws workspace, and the auditor walks the map to the .pws — claim to evidence.</text>
 </svg>

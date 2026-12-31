@@ -170,10 +170,26 @@ Three layers make the content set real, each with its own gate:
 - **The kernel `text` construct + C89** (● primmel-ts `14cf10d`,
   912/912). Alternate spellings of one prose field are authored as
 
-  ```prl
-  text /req/metrological/measuring-range-max.statement {
-    spell fra-Latn "La valeur de la plus grande charge …"
-    spell zho-Latn via bgnpcgn:zho-Hani:Latn:1979 "…"
+  ```lml
+  instances Texts {
+    instance "measuring_range_max_statement" primmel::Text {
+      target = "/req/metrological/measuring-range-max.statement"
+      spellings = [ref:(Spellings.fra_latn), ref:(Spellings.zho_latn)]
+    }
+  }
+
+  instances Spellings {
+    instance "fra_latn" primmel::Spelling {
+      code = "fra-Latn"
+      value = "La valeur de la plus grande charge ..."
+    }
+
+    instance "zho_latn" primmel::Spelling {
+      code = "zho-Latn"
+      via = "bgnpcgn:zho-Hani:Latn:1979"
+      value = "..."
+    }
+  }
   ```
 
   addressed `<element-id>.<field>`; the default spelling's value stays
@@ -201,9 +217,9 @@ Three layers make the content set real, each with its own gate:
   fails against `ala-lc:…`); `zz-` codes **warn** (user-assigned, not
   portable); and an absent snapshot degrades to the one-warning stub of
   §10.4.
-- **The projection, both directions.** `prl-to-yaml` emits the content
+- **The projection, both directions.** `lml-to-yaml` emits the content
   set at 112 prose sites (`proseSet` / `prose` / `proseList` + text-block
-  alternates), default first; the inverse `yaml-to-prl` unwraps the
+  alternates), default first; the inverse `yaml-to-lml` unwraps the
   default back inline and re-emits alternates as `text` blocks, and
   **fails loudly** on alternates at a nested, non-addressable address,
   never silently dropping a spelling. The **alternates fixpoint**
@@ -320,8 +336,9 @@ be translated, and what stays source-language:
 Authoring a translation is six steps, all gated:
 
 1. **Do not edit the normative files.** Translations ship in their own
-   `.prl` file(s), the package convention is `l10n/<spelling>.prl`
-   (e.g. `l10n/fra-Latn.prl`). A translation never touches the file
+   `.lml` file(s), the package convention is `l10n/<spelling>.lml`
+   (e.g. `l10n/fra-Latn.lml`; legacy `.prl` migrates). A translation
+   never touches the file
    carrying the default-spelling source.
 2. Address the string: `text <element-id>.<field>`, C89 errors on an
    unresolvable address or a non-prose field.
@@ -358,28 +375,53 @@ mechanically, twice over:
 That is the OCP claim of §10.3 made measurable: every string became a
 set, and not one rendered byte moved.
 
-## 10.10 Grammar sketch *(the shipped contract)*
+## 10.10 Canonical LML sketch
 
-```prl
-package oiml-r60 {
-  id oiml-r60
-  kind rec
-  …
-  default_spelling eng-Latn            # every shipped manifest declares it (19/19)
+```lml
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
 }
 
-# the default spelling stays inline on the element:
-requirement /req/metrological/measuring-range-max {
-  statement "The value of the largest load applied to a load cell
-             during test … shall not be greater than E_max."
+instances Packages {
+  instance "oiml_r60" primmel::Package {
+    id = "oiml-r60"
+    kind = "rec"
+    default_spelling = "eng-Latn"
+  }
 }
 
-# alternates arrive in their own file (l10n/fra-Latn.prl) and never
-# replace the inline default:
-text /req/metrological/measuring-range-max.statement {
-  spell fra-Latn "La valeur de la plus grande charge appliquée à une
-                  cellule de pesée … ne doit pas excéder E_max."
-  spell zho-Latn via bgnpcgn:zho-Hani:Latn:1979 "…"   # derived, system cited
+// The default spelling stays inline on the element.
+instances Requirements {
+  instance "measuring_range_max" primmel::Requirement {
+    id = "/req/metrological/measuring-range-max"
+    statement = "The value of the largest load applied to a load cell during test shall not be greater than E_max."
+  }
+}
+
+// Alternates arrive in their own file (l10n/fra-Latn.lml) and never
+// replace the inline default.
+instances Texts {
+  instance "measuring_range_max_statement" primmel::Text {
+    target = "/req/metrological/measuring-range-max.statement"
+    spellings = [ref:(Spellings.fra_latn), ref:(Spellings.zho_latn)]
+  }
+}
+
+instances Spellings {
+  instance "fra_latn" primmel::Spelling {
+    code = "fra-Latn"
+    value = "La valeur de la plus grande charge appliquée à une cellule de pesée ne doit pas excéder E_max."
+  }
+
+  instance "zho_latn" primmel::Spelling {
+    code = "zho-Latn"
+    via = "bgnpcgn:zho-Hani:Latn:1979"
+    value = "..."
+  }
 }
 ```
 

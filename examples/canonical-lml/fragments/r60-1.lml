@@ -1,0 +1,41 @@
+lml "1.0"
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+// A canonical LML fragment document (formerly a .prd extract):
+// a primmel::Document instance holding addressable clauses and sentences.
+instances Documents {
+  instance "r60_1" primmel::Document {
+    id = "R60-1"
+    urn = "urn:oiml:pub:r:60-1:2021"
+    extract_of = "sources/r060/1"
+    fragments = [ref:(Fragments.clause_5_2)]
+  }
+}
+
+instances Fragments {
+  instance "clause_5_2" primmel::Fragment {
+    id = "clause-5.2"
+    document = "R60-1"
+    kind = "provision"
+    normative = true
+    title = "Measuring range"
+    sentences = [ref:(Sentences.clause_5_2_s1), ref:(Sentences.clause_5_2_s2)]
+  }
+}
+
+instances Sentences {
+  instance "clause_5_2_s1" primmel::Sentence {
+    id = "s1"
+    text = "The value of the smallest load applied to a load cell during test shall not be less than E_min."
+  }
+
+  instance "clause_5_2_s2" primmel::Sentence {
+    id = "s2"
+    text = "The value of the largest load applied to a load cell during test shall not be greater than E_max."
+  }
+}
